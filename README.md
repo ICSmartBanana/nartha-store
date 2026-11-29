@@ -10,6 +10,15 @@ A custom front end for [nartha.in](https://www.nartha.in). Products come from th
 | Bag & checkout | Shopify | Bag lives in the browser; *Checkout* sends the customer to `nartha.in/cart/<variant>:<qty>?storefront=true`, which fills the nartha.in cart and opens the cart page, where the store's Shiprocket checkout takes over (same as buying on nartha.in) |
 | Try-on | Supabase project `nartha-store` | Email sign-in + edge function `tryon` that holds the image-API key |
 
+## Shopify theme (nartha.in)
+The same design as a Shopify theme lives in `theme/`. It is installed on the store as **"NARTHA 2026 (new design)"**, unpublished until approved.
+- Real Shopify pages: `/products/…`, `/collections/…`, `/cart`, `/search`, `/policies/…`, plus pages `about-nartha`, `contact`, `virtual-try-on`, `try-on-privacy` (laid out by handle in `sections/main-page.liquid`).
+- Bag = the Shopify cart. **Checkout:** the bag drawer and cart page use a normal cart form with `name="checkout"`, and `snippets/sr-checkout.liquid` (copied unchanged from the old theme) swaps in the Shiprocket button, so payment still goes through Shiprocket and PayU. Don't rename that button or remove the snippet.
+- Home slides, collection banners and product rails are editable in the theme editor. The menu collections and the try-on count are under Theme settings → NARTHA.
+- Try-on uses the same Supabase project. `https://www.nartha.in/**` must be in Supabase → Authentication → URL Configuration → Redirect URLs, so sign-in email links come back to the store.
+- Rollback: Online Store → Themes → publish "FV3>>>Copy of Horizon" again.
+- Package for upload: zip the contents of `theme/` (e.g. `dist/nartha-theme.zip`) and upload it in Online Store → Themes → Add theme.
+
 ## Try-on limits (enforced on the server)
 - Signed-in users only (email code).
 - **3 try-ons per user per rolling 7 days** — `WEEKLY_LIMIT` secret, plus any extra try-ons earned by sharing a look.
