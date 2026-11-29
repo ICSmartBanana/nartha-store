@@ -1,0 +1,108 @@
+{
+  "sections": {
+    "main": {
+      "type": "nartha-home",
+      "settings": {},
+      "blocks": {
+        "slide-1": {
+          "type": "slide",
+          "settings": {
+            "image_url": "https://www.nartha.in/cdn/shop/files/Ultra-realistic_premium_homepage_hero_banner_202606161929_d23b9497-6c34-4147-8474-efb5dd48a450.jpg?v=1781794875",
+            "link": "/collections/butterfly-collection",
+            "alt": "Stories woven in cotton — discover the Butterfly collection"
+          }
+        },
+        "slide-2": {
+          "type": "slide",
+          "settings": {
+            "image_url": "https://www.nartha.in/cdn/shop/files/Replace_the_model_s_saree_in_202606161701_7a945869-51ae-43f1-8d39-21887d0b52c3.jpg?v=1781793742",
+            "link": "/collections/the-feather",
+            "alt": "Soft. Breathable. Effortless. — shop the Feather collection"
+          }
+        },
+        "slide-3": {
+          "type": "slide",
+          "settings": {
+            "image_url": "https://www.nartha.in/cdn/shop/files/Home_page_banner1.png?v=1781795182",
+            "link": "/collections/fiesta",
+            "alt": "Timeless elegance woven for today — explore the Fiesta collection"
+          }
+        },
+        "banner-1": {
+          "type": "banner",
+          "settings": {
+            "collection": "the-feather",
+            "image_url": "https://www.nartha.in/cdn/shop/files/Collection_block_-1_website.png?v=1781696588",
+            "alt": "Feather — soft like butter, for busy days and beautiful moments",
+            "line": "Lightweight, breathable, easy to wear. Designed for daily and office use."
+          }
+        },
+        "banner-2": {
+          "type": "banner",
+          "settings": {
+            "collection": "butterfly-collection",
+            "image_url": "https://www.nartha.in/cdn/shop/files/Collection_block_-2_website_1_cc83fbb9-2c0c-4244-9f52-1e5fcae1a5b5.jpg?v=1781792243",
+            "alt": "Butterfly — art in cotton, inspired by timeless Indian artistry",
+            "line": "Kalamkari sarees that carry the stories of skilled artisans."
+          }
+        },
+        "banner-3": {
+          "type": "banner",
+          "settings": {
+            "collection": "fiesta",
+            "image_url": "https://www.nartha.in/cdn/shop/files/Collection_block3.png?v=1781796715",
+            "alt": "Fiesta — tradition reimagined, Chettinad elegance for today",
+            "line": "Chettinad, Narayanpet and Sungudi for festivals, weddings and gifting."
+          }
+        },
+        "rail-1": {
+          "type": "rail",
+          "settings": {
+            "collection": "fiesta",
+            "title": "Fiesta – The Festive Weaves",
+            "blurb": "Chettinad · Sungudi · Kanchi cotton"
+          }
+        },
+        "rail-2": {
+          "type": "rail",
+          "settings": {
+            "collection": "butterfly-collection",
+            "title": "Butterfly Collection",
+            "blurb": "Kalamkari · hand block-printed"
+          }
+        },
+        "rail-3": {
+          "type": "rail",
+          "settings": {
+            "collection": "the-feather",
+            "title": "Feather Collection",
+            "blurb": "Light · breathable · office-ready"
+          }
+        },
+        "rail-4": {
+          "type": "rail",
+          "settings": {
+            "collection": "feather-grace",
+            "title": "Feather Grace",
+            "blurb": "Soft jute-cotton & Malai"
+          }
+        }
+      },
+      "block_order": [
+        "slide-1",
+        "slide-2",
+        "slide-3",
+        "banner-1",
+        "banner-2",
+        "banner-3",
+        "rail-1",
+        "rail-2",
+        "rail-3",
+        "rail-4"
+      ]
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

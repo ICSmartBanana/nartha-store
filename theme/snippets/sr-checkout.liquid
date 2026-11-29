@@ -1,0 +1,98 @@
+<input type="hidden" value="true" id="srCheckoutAutoOnboardClient"/>
+<link rel="stylesheet" href="https://fastrr-boost-ui.pickrr.com/assets/styles/sr-checkout.css">
+<script src="https://fastrr-boost-ui.pickrr.com/assets/js/channels/shopify.js" defer></script>
+<script src="https://fastrr-boost-ui.pickrr.com/assets/js/channels/shiprocketMarketing.js" defer></script>
+<style>
+  .sr-headless-checkout .sr-pl-15{
+  width:auto!important;
+  }
+  #quick-add-modal-content .sr-headless-checkout{
+display:none!important;
+} 
+</style>
+
+<script>
+ const observer = new MutationObserver(() => {
+  const fastrrContainer = document.getElementById('fastrr-main-container');
+  const cartDrawer = document.querySelector('.cart-drawer__dialog');
+  // Only proceed if both exist and the cart drawer is open
+  if (fastrrContainer && cartDrawer?.hasAttribute('open')) {
+   const closeBtn = document.querySelector('.cart-drawer__close-button');
+   if (closeBtn) {
+    closeBtn.click();
+   }
+  }
+ });
+ // Start observing the document body continuously
+ observer.observe(document.body, {
+  childList: true,
+  subtree: true,
+ });
+</script>
+ <!-- BTN - CUST - SCRIPT - START  -->
+ <input type="hidden" value="true" id="shiprocketCheckoutBtnStylesCheck"/>
+ <script>
+   let btnStyles = null;
+   {% if shop.metafields.shiprocketCheckoutButton.shiprocketCheckoutButtonStyles %}
+     btnStyles = {{ shop.metafields.shiprocketCheckoutButton.shiprocketCheckoutButtonStyles }}
+   {%  endif %}
+       
+   if (btnStyles && typeof btnStyles === 'object') {
+     const styleElement = document.createElement("style");
+     styleElement.type = "text/css";
+     let cssRules = "";
+ 
+     Object.entries(btnStyles).forEach(([className, styles]) => {
+       // Convert styles object to CSS rules with !important
+       const stylesString = Object.entries(styles)
+         .filter(([key]) => key !== "text" && key !== "animation") // Exclude text and animation
+         .map(([key, value]) => `${key}: ${value} !important;`)
+         .join(" ");
+ 
+       // Define the animation keyframes if needed
+       let animationRule = "";
+       if (styles.animation === "horizontal-jiggle") {
+         animationRule = `
+           @keyframes horizontal-jiggle {
+             0%, 100% { transform: translateX(0); }
+             25% { transform: translateX(-5px); }
+             50% { transform: translateX(5px); }
+             75% { transform: translateX(-5px); }
+           }
+         `;
+       }
+ 
+       // Base CSS rule for the class
+       let cssRule = `
+         ${animationRule}
+ 
+         .${className} {
+           ${stylesString}
+           font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+           ${styles.animation === "horizontal-jiggle" ? "animation: horizontal-jiggle 1s ease-in-out infinite;" : ""}
+         }
+       `;
+ 
+       // If 'text' key exists, append additional CSS rules
+       if (styles.text) {
+         cssRule += `
+           .${className}:after {
+             content: "${styles.text}";
+           }
+           .${className} span {
+             display: none !important;
+           }
+         `;
+       }
+ 
+       cssRules += cssRule;
+     });
+ 
+     // Set the CSS rules in the style element
+     styleElement.textContent = cssRules;
+     // Append the style element to the head
+     document.head.appendChild(styleElement);
+   }
+ </script>
+  <!-- BTN - CUST - SCRIPT - END  -->
+ 

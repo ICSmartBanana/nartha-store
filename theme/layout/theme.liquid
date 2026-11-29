@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{{ page_title }}{% if current_tags %} – {{ current_tags | join: ', ' }}{% endif %}{% if current_page != 1 %} – Page {{ current_page }}{% endif %}{% unless page_title contains shop.name %} – {{ shop.name }}{% endunless %}</title>
+  {%- if page_description -%}<meta name="description" content="{{ page_description | escape }}">{%- endif -%}
+  <link rel="canonical" href="{{ canonical_url }}">
+  <meta name="theme-color" content="#F6F0E6">
+  <meta property="og:site_name" content="{{ shop.name }}">
+  <meta property="og:url" content="{{ canonical_url }}">
+  <meta property="og:title" content="{{ page_title | escape }}">
+  <meta property="og:type" content="{% if request.page_type == 'product' %}product{% else %}website{% endif %}">
+  {%- if page_description -%}<meta property="og:description" content="{{ page_description | escape }}">{%- endif -%}
+  {%- if request.page_type == 'product' and product.featured_image -%}
+    <meta property="og:image" content="https:{{ product.featured_image | image_url: width: 1200 }}">
+    <meta property="product:price:amount" content="{{ product.price | money_without_currency | strip_html }}">
+    <meta property="product:price:currency" content="{{ cart.currency.iso_code }}">
+  {%- endif -%}
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23A23B2A'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia' font-size='17' fill='%23F6F0E6'%3EN%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  {{ 'nartha.css' | asset_url | stylesheet_tag }}
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
+  <script>
+    window.NARTHA = {
+      anim: {{ 'nartha-anim.js' | asset_url | json }},
+      tryBefore: {{ 'tryon-before.jpg' | asset_url | json }},
+      routes: { cart: {{ routes.cart_url | json }}, cartAdd: {{ routes.cart_add_url | json }}, cartChange: {{ routes.cart_change_url | json }}, root: {{ routes.root_url | json }} },
+      template: {{ template.name | json }},
+      moneyFormat: {{ shop.money_format | json }}
+    };
+    try { if (sessionStorage.getItem("nartha_seen")) document.documentElement.classList.add("seen"); } catch (e) {}
+  </script>
+  {{ content_for_header }}
+  {% render 'sr-checkout' %}
+</head>
+{%- liquid
+  case template.name
+    when 'index'
+      assign route = 'home'
+    when 'product'
+      assign route = 'p'
+    when 'collection', 'list-collections', 'search'
+      assign route = 'c'
+    else
+      assign route = template.name
+  endcase
+-%}
+<body data-route="{{ route }}" data-template="{{ template | escape }}">
+<a class="skip" href="#app">Skip to content</a>
+<!-- Loom loader (first visit of a session only) -->
+<div id="loader" aria-hidden="true">
+  <div class="loader-panel"></div><div class="loader-panel"></div><div class="loader-panel"></div>
+  <div class="loader-inner">
+    <div class="loader-loom"></div>
+    <div class="loader-word"><span>N</span><span>A</span><span>R</span><span>T</span><span>H</span><span>A</span></div>
+    <small>weaving your page…</small>
+  </div>
+</div>
+
+<div class="announce"><div class="marquee"><div class="marquee-track">
+  <span>✦ Free shipping across India</span><span>✦ New: try any saree on yourself before you buy</span><span>✦ Pure cotton, handcrafted by artisans</span><span>✦ Free shipping across India</span><span>✦ New: try any saree on yourself before you buy</span><span>✦ Pure cotton, handcrafted by artisans</span>
+</div></div></div>
+
+{%- capture nav_links -%}
+  <a href="{{ routes.all_products_collection_url }}"{% if collection.handle == 'all' %} class="on"{% endif %}>All sarees</a>
+  {%- assign nav_handles = settings.nav_collections | split: ',' -%}
+  {%- for h in nav_handles -%}
+    {%- assign c = collections[h] -%}
+    {%- if c.id -%}<a href="{{ c.url }}"{% if collection.handle == c.handle %} class="on"{% endif %}>{% render 'col-title', title: c.title %}</a>{%- endif -%}
+  {%- endfor -%}
+  <a href="/pages/about-nartha"{% if page.handle == 'about-nartha' %} class="on"{% endif %}>About</a>
+  <a href="/pages/contact"{% if page.handle == 'contact' %} class="on"{% endif %}>Contact</a>
+{%- endcapture -%}
+
+<header class="top">
+  <button class="icon-btn menu-btn" aria-label="Menu" data-open-menu>
+    <svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h12"/></svg>
+  </button>
+  <a href="{{ routes.root_url }}" class="brand" aria-label="NARTHA home">NARTHA</a>
+  <nav class="nav" id="nav">{{ nav_links }}</nav>
+  <div class="top-actions">
+    <a class="try-pill" href="/pages/virtual-try-on" data-cursor="Try on" aria-label="Virtual try-on">✦<span> Try-on</span></a>
+    <button class="icon-btn" aria-label="Search" data-open-search>
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+    </button>
+    <a class="icon-btn acct" aria-label="Account" href="{{ routes.account_url }}">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+    </a>
+    <a class="icon-btn bag-btn" aria-label="Bag" href="{{ routes.cart_url }}" data-open-bag>
+      <svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+      <span class="bag-count" id="bagCount"{% if cart.item_count == 0 %} hidden{% endif %}>{{ cart.item_count }}</span>
+    </a>
+  </div>
+</header>
+
+<form class="search-bar" id="searchBar" action="{{ routes.search_url }}" method="get" role="search" hidden>
+  <input type="hidden" name="type" value="product">
+  <input id="searchInput" name="q" type="search" placeholder="Search sarees, weaves, colours…" autocomplete="off" value="{{ search.terms | escape }}">
+</form>
+
+<main id="app" tabindex="-1">
+  {{ content_for_layout }}
+</main>
+
+<footer class="foot">
+  <svg class="foot-weave" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20 Q 50 2 100 20 T 200 20 T 300 20 T 400 20 T 500 20 T 600 20 T 700 20 T 800 20 T 900 20 T 1000 20 T 1100 20 T 1200 20"/><path d="M0 20 Q 50 38 100 20 T 200 20 T 300 20 T 400 20 T 500 20 T 600 20 T 700 20 T 800 20 T 900 20 T 1000 20 T 1100 20 T 1200 20"/></svg>
+  <div class="foot-grid">
+    <div class="foot-about">
+      <div class="foot-brand">NARTHA</div>
+      <p>Where tradition meets timeless elegance. Pure cotton sarees, handcrafted by artisans, made for the working day.</p>
+      <div class="social">
+        <a href="https://www.instagram.com/narthaofficial/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></a>
+        <a href="https://www.facebook.com/share/1J7cpYcEaT/" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"/></svg></a>
+        <a href="https://youtube.com/@narthasarees" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg></a>
+      </div>
+    </div>
+    <div><h4>Shop</h4><a href="{{ routes.all_products_collection_url }}">All sarees</a>
+      {%- assign nav_handles = settings.nav_collections | split: ',' -%}{%- for h in nav_handles -%}{%- assign c = collections[h] -%}{%- if c.id -%}<a href="{{ c.url }}">{% render 'col-title', title: c.title %}</a>{%- endif -%}{%- endfor -%}</div>
+    <div><h4>NARTHA</h4><a href="/pages/about-nartha">About NARTHA</a><a href="/pages/virtual-try-on">Virtual try-on</a><a href="/pages/contact">Contact us</a><a href="{{ routes.account_url }}">My account</a><a href="{{ routes.account_url }}">Track orders</a></div>
+    <div><h4>Policies</h4>
+      {%- for policy in shop.policies -%}<a href="{{ policy.url }}">{{ policy.title }}</a>{%- endfor -%}
+      <a href="/pages/try-on-privacy">Try-on &amp; photo privacy</a></div>
+  </div>
+  <div class="foot-base"><span>© {{ 'now' | date: '%Y' }} NARTHA · Pollachi, Tamil Nadu</span><span>Secure checkout · {{ shop.domain }}</span></div>
+</footer>
+
+<!-- Mobile menu -->
+<aside class="sheet left" id="menuSheet" aria-hidden="true">
+  <div class="sheet-head"><span class="brand small">NARTHA</span><button class="icon-btn" data-close aria-label="Close">✕</button></div>
+  <div id="menuLinks" class="menu-links"><a href="{{ routes.root_url }}">Home</a><a href="/pages/virtual-try-on" class="m-try">✦ Virtual try-on</a>{{ nav_links }}<a href="{{ routes.account_url }}">My account</a></div>
+</aside>
+
+<!-- Bag. The checkout button is a real cart form so the store's Shiprocket checkout picks it up. -->
+<aside class="sheet right" id="bagSheet" aria-hidden="true">
+  <div class="sheet-head"><h3>Your bag</h3><button class="icon-btn" data-close aria-label="Close">✕</button></div>
+  <div id="bagBody" class="bag-body"></div>
+  <form action="{{ routes.cart_url }}" method="post" id="bagForm" class="bag-foot"{% if cart.item_count == 0 %} hidden{% endif %}>
+    <div id="bagTotals"></div>
+    <small>Free shipping across India. Taxes and any charges are shown at checkout.</small>
+    <button type="submit" name="checkout" id="checkout" class="btn red block cart__checkout-button" data-cursor="Checkout">Checkout securely</button>
+    <a class="secure" href="{{ routes.cart_url }}">View full bag</a>
+  </form>
+</aside>
+
+<!-- Try-on -->
+<div class="modal" id="tryon" aria-hidden="true" role="dialog" aria-label="Virtual try-on">
+  <div class="modal-card">
+    <button class="icon-btn modal-x" data-close aria-label="Close">✕</button>
+    <div id="tryonBody"></div>
+  </div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script type="module" src="{{ 'nartha-theme.js' | asset_url }}"></script>
+</body>
+</html>

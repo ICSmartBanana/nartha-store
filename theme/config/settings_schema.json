@@ -1,0 +1,27 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "NARTHA",
+    "theme_version": "1.0.0",
+    "theme_author": "NARTHA",
+    "theme_documentation_url": "https://github.com/ICSmartBanana/nartha-store",
+    "theme_support_url": "https://www.nartha.in/pages/contact"
+  },
+  {
+    "name": "NARTHA",
+    "settings": [
+      {
+        "type": "text",
+        "id": "nav_collections",
+        "label": "Menu collections (handles, comma separated)",
+        "default": "the-feather,butterfly-collection,fiesta,feather-grace"
+      },
+      {
+        "type": "number",
+        "id": "weekly_limit",
+        "label": "Free try-ons per week (display only; the real limit is the WEEKLY_LIMIT secret in Supabase)",
+        "default": 3
+      }
+    ]
+  }
+]

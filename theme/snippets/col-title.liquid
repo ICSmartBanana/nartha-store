@@ -1,0 +1,2 @@
+{%- comment -%} Short collection name: drops emoji prefixes, " - The Festive Weaves" and " Collection". {%- endcomment -%}
+{%- assign t = title | split: ' - The Festive' | first | remove: ' Collection' | remove: '🪶' | strip -%}{{ t }}

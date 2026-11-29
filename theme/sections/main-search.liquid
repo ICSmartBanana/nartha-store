@@ -1,0 +1,19 @@
+<div class="wrap">
+  <div class="list-head"><div class="eyebrow">Search</div><h1 class="page-title">{% if search.performed %}Results for “{{ search.terms | escape }}”{% else %}Search{% endif %}</h1>
+    {%- if search.performed -%}<p>{{ search.results_count }} result{% if search.results_count != 1 %}s{% endif %}</p>{%- endif -%}</div>
+  <form action="{{ routes.search_url }}" method="get" class="search-page-form" role="search">
+    <input type="hidden" name="type" value="product">
+    <input type="search" name="q" value="{{ search.terms | escape }}" placeholder="Search sarees, weaves, colours…" aria-label="Search">
+    <button class="btn dark">Search</button>
+  </form>
+  {%- if search.performed -%}
+    {%- paginate search.results by 48 -%}
+      <div class="grid">{%- for r in search.results -%}{%- if r.object_type == 'product' -%}{% render 'card', p: r %}{%- endif -%}{%- endfor -%}</div>
+      {%- if search.results_count == 0 -%}<div class="empty">Nothing matches. Try another word, like a colour or weave.</div>{%- endif -%}
+      {%- if paginate.pages > 1 -%}<div class="pager">{{ paginate | default_pagination }}</div>{%- endif -%}
+    {%- endpaginate -%}
+  {%- endif -%}
+</div>
+{% schema %}
+{ "name": "Search", "settings": [] }
+{% endschema %}

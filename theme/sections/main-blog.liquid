@@ -1,0 +1,13 @@
+<div class="wrap">
+  <div class="list-head"><div class="eyebrow">Journal</div><h1 class="page-title">{{ blog.title }}</h1></div>
+  {%- paginate blog.articles by 12 -%}
+    <div class="grid">{%- for a in blog.articles -%}
+      <a class="card" href="{{ a.url }}"><div class="ph">{%- if a.image -%}<img loading="lazy" src="{{ a.image | image_url: width: 600 }}" alt="{{ a.title | escape }}">{%- endif -%}</div>
+        <div class="meta"><div class="kind">{{ a.published_at | date: '%d %b %Y' }}</div><h3>{{ a.title }}</h3></div></a>
+    {%- endfor -%}</div>
+    {%- if paginate.pages > 1 -%}<div class="pager">{{ paginate | default_pagination }}</div>{%- endif -%}
+  {%- endpaginate -%}
+</div>
+{% schema %}
+{ "name": "Blog", "settings": [] }
+{% endschema %}

@@ -1,0 +1,115 @@
+{%- comment -%}
+  All Shopify pages. Special layouts by page handle: about-nartha, contact, virtual-try-on, try-on-privacy.
+  Any other page shows its title and content.
+{%- endcomment -%}
+{%- case page.handle -%}
+
+{%- when 'about-nartha' -%}
+<div class="about">
+  <section class="about-hero wrap">
+    <div class="founder-img" data-unveil><img src="https://www.nartha.in/cdn/shop/files/Confident_in_tradition_and_leadership.png?width=1000" alt="Nagarathna Sridhar, founder of NARTHA"></div>
+    <div class="founder-copy">
+      <div class="eyebrow">Founder's story</div>
+      <h1 class="page-title">A journey of courage, comfort, and bringing tradition back to life.</h1>
+      <p>I'm Nagarathna Sridhar, a woman who has always loved cotton sarees for the grace, comfort, and quiet confidence they bring.</p>
+      <p>Over time, I noticed that many women admire sarees but hesitate to wear them every day. They often find them uncomfortable, expensive or difficult to manage in their busy lives. That realisation became the beginning of NARTHA.</p>
+      <p>My vision is simple: to create cotton sarees that blend <b>comfort, elegance, and affordability</b>, making them a natural choice for modern women. Sarees you can wear to work, to celebrations, or simply as an expression of your identity, with confidence and ease.</p>
+      <p>The journey hasn't been easy. After a long career break dedicated to my family, stepping into business meant learning everything from the beginning: technology, sourcing, and building a brand from scratch. There were challenges, mistakes, and moments of doubt. But what stayed constant was my belief.</p>
+      <p>Today, NARTHA is built with that same passion: to help women rediscover the joy of wearing sarees, and to make tradition a part of everyday life once again.</p>
+      <p class="sig">💛 NARTHA</p>
+    </div>
+  </section>
+  {% render 'thread-rule' %}
+  <section class="sec wrap center-head">
+    <div class="eyebrow">About NARTHA</div><h2>Where tradition meets timeless elegance.</h2>
+    <p class="lede">At NARTHA, every saree begins with a purpose: to bring back the quiet power, grace, and confidence of a woman draped in tradition. Born from a deep love for cotton sarees and a journey of rediscovery, NARTHA is more than a brand. It is a movement to revive the elegance of everyday Indian wear in a world that is constantly rushing forward.</p>
+    <div class="pillars" data-reveal="stagger">
+      <a href="/collections/the-feather"><span>✨</span><h3>Feather Collection</h3><p>Lightweight, breathable, and easy to wear, designed for daily and office use. Because true confidence comes from comfort.</p></a>
+      <a href="/collections/butterfly-collection"><span>🎨</span><h3>Butterfly Collection</h3><p>Kalamkari sarees that carry stories of skilled artisans. We bring this timeless art into modern wear, preserving heritage beautifully.</p></a>
+      <a href="/collections/fiesta"><span>🎉</span><h3>Festive Weaves</h3><p>Chettinad, Narayanpet, and Sungudi sarees for your special moments. Perfect for festivals, weddings, and gifting.</p></a>
+      <div><span>🌸</span><h3>Our Purpose</h3><p>To revive the true essence of cotton sarees in today's fast-paced world, making them a symbol of everyday elegance, pride, and ease.</p></div>
+    </div>
+  </section>
+  <section class="sec wrap mv" data-reveal="stagger">
+    <div><div class="eyebrow">Mission</div><p>Revive cotton sarees as everyday essentials by blending comfort, elegance, and heritage.</p></div>
+    <div><div class="eyebrow">Vision</div><p>To make tradition a part of modern living, where every saree empowers and every weave tells a story.</p></div>
+  </section>
+  <section class="sec wrap why">
+    <div class="sec-head" data-reveal><div><div class="eyebrow">Why NARTHA?</div><h2>Nine reasons she keeps coming back</h2></div></div>
+    {% render 'why-grid' %}
+  </section>
+  <section class="sec wrap signature">
+    <div class="eyebrow">Our signature product</div>
+    <h2>Made with care, loved by our customers</h2>
+    <p>A bestseller designed to make heads turn and invite a second glance that truly admires your elegance.</p>
+    <a class="btn red" href="{{ routes.all_products_collection_url }}">Shop now</a>
+  </section>
+</div>
+
+{%- when 'contact' -%}
+<div class="wrap contact">
+  <div class="list-head"><div class="eyebrow">We'd love to hear from you</div><h1 class="page-title">Contact</h1></div>
+  <div class="contact-grid">
+    {%- form 'contact', class: 'contact-form', id: 'contact_form' -%}
+      {%- if form.posted_successfully? -%}<div class="ok">Thank you! We'll get back to you soon.</div>{%- endif -%}
+      {%- if form.errors -%}<div class="err">{{ form.errors | default_errors }}</div>{%- endif -%}
+      <div class="field"><label for="cn">Name</label><input id="cn" name="contact[name]" autocomplete="name" value="{{ form.name }}"></div>
+      <div class="field"><label for="ce">Email *</label><input id="ce" name="contact[email]" type="email" required autocomplete="email" value="{{ form.email }}"></div>
+      <div class="field"><label for="cp">Phone</label><input id="cp" name="contact[phone]" type="tel" autocomplete="tel" value="{{ form.phone }}"></div>
+      <div class="field"><label for="cm">Comment</label><textarea id="cm" name="contact[body]" rows="5">{{ form.body }}</textarea></div>
+      <button class="btn red">Send message</button>
+    {%- endform -%}
+    <aside class="contact-info">
+      <div><h4>Phone</h4><a href="tel:+919566640634">+91 95666 40634</a></div>
+      <div><h4>Email</h4><a href="mailto:info@nartha.in">info@nartha.in</a></div>
+      <div><h4>Address</h4><p>NARTHA, HariVayuGuru Krupa, No. 9/114, Ponmuthu Nagar, Vadugapalayam, Pollachi 642001, Tamil Nadu</p></div>
+      <div><h4>Follow</h4><a href="https://www.instagram.com/narthaofficial/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/share/1J7cpYcEaT/" target="_blank" rel="noopener">Facebook</a><a href="https://youtube.com/@narthasarees" target="_blank" rel="noopener">YouTube</a></div>
+    </aside>
+  </div>
+</div>
+
+{%- when 'virtual-try-on' -%}
+<div class="wrap">
+  <div class="list-head center"><div class="eyebrow">Virtual try-on</div><h1 class="page-title">Try before you <em>drape.</em></h1>
+    <p>Pick a saree, add a full-length photo, and see it on you in about a minute.</p></div>
+  {% render 'tryon-show', compact: true %}
+  <section class="sec">
+    <div class="how" data-reveal="stagger">
+      <div><span class="num">01</span><h3>Choose a saree</h3><p>Any in-stock NARTHA saree. We use its real photos, including the close-up of the body, pallu and blouse fabric.</p></div>
+      <div><span class="num">02</span><h3>Add your photo</h3><p>Stand straight, head to toe in frame, in good light. Fitted clothes work best. One person only.</p></div>
+      <div><span class="num">03</span><h3>See the drape</h3><p>A Nivi drape with the pallu brought forward so you see the full design. Like it? Add it to your bag.</p></div>
+    </div>
+  </section>
+  <section class="sec">
+    <div class="sec-head" data-reveal><div><div class="eyebrow">Start here</div><h2>Popular to try</h2></div><a href="{{ routes.all_products_collection_url }}">All sarees</a></div>
+    <div class="grid">
+      {%- assign shown = 0 -%}{%- assign used = '' -%}
+      {%- assign featured = 'vana-chitra,crimson-harithaka,suvarna-rekhini,neela-lata' | split: ',' -%}
+      {%- for h in featured -%}{%- assign fp = all_products[h] -%}{%- if fp.available -%}{% render 'card', p: fp %}{%- assign shown = shown | plus: 1 -%}{%- assign used = used | append: ',' | append: h -%}{%- endif -%}{%- endfor -%}
+      {%- for fp in collections.all.products -%}{%- if shown >= 8 -%}{%- break -%}{%- endif -%}{%- assign key = ',' | append: fp.handle -%}
+        {%- if fp.available and fp.images.size > 1 -%}{%- unless used contains key -%}{% render 'card', p: fp %}{%- assign shown = shown | plus: 1 -%}{%- endunless -%}{%- endif -%}{%- endfor -%}
+    </div>
+  </section>
+  <section class="sec faq" data-reveal="stagger">
+    <h2>Questions</h2>
+    <details class="acc"><summary>How many try-ons do I get?</summary><div>{{ settings.weekly_limit }} every week per account, free. Trying the same photo with the same saree again doesn't use one, and if something goes wrong the attempt isn't counted.</div></details>
+    <details class="acc"><summary>Why do I need to sign in?</summary><div>So your try-ons and photos stay private to you, and so we can keep try-on free and fair for everyone. Sign-in is just your email and a one-time code.</div></details>
+    <details class="acc"><summary>What happens to my photo?</summary><div>It's resized on your phone, sent securely, used only to create your try-on, and the result is stored privately in your account. Read the <a href="/pages/try-on-privacy">try-on &amp; photo privacy</a> note.</div></details>
+    <details class="acc"><summary>How accurate is it?</summary><div>It's an AI preview built from the real saree photos, so colours, motifs, border and pallu are close, but handcrafted fabric can vary slightly in shade and print placement.</div></details>
+  </section>
+</div>
+
+{%- when 'try-on-privacy' -%}
+<div class="wrap policy-page">
+  <article><h1 class="page-title">Try-on &amp; photo privacy</h1><div class="rte">{% render 'tryon-privacy' %}</div>
+    <p class="note left">See also our <a href="/policies/privacy-policy">Privacy policy</a>.</p></article>
+</div>
+
+{%- else -%}
+<div class="wrap policy-page">
+  <article><h1 class="page-title">{{ page.title }}</h1><div class="rte">{{ page.content }}</div></article>
+</div>
+{%- endcase -%}
+{% schema %}
+{ "name": "Page", "settings": [] }
+{% endschema %}

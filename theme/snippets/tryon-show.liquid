@@ -1,0 +1,21 @@
+{%- comment -%} Try-on showcase with the before/after slider. Params: compact (bool). {%- endcomment -%}
+{%- assign demo = all_products['vana-chitra'] -%}
+<section class="tryon-show{% if compact %} compact{% endif %}">
+  <div class="ts-copy" data-reveal="stagger">
+    <div class="eyebrow">New · 2D virtual try-on</div>
+    <h2>See the drape <em>on you,</em><br>not on a model.</h2>
+    <p>Take one full-length photo. We drape the real saree on you, with its pleats, border, pallu and matching blouse, in under a minute.</p>
+    <ol class="steps"><li><b>1</b><span>Pick any saree</span></li><li><b>2</b><span>Snap or upload a photo</span></li><li><b>3</b><span>See it on you, then add to bag</span></li></ol>
+    <div class="ts-cta"><a class="btn turmeric" href="/pages/virtual-try-on" data-cursor="Try on">Try it on now</a><span class="ts-note">{{ settings.weekly_limit }} free try-ons every week · photos stay private</span></div>
+  </div>
+  <div class="ts-demo" data-reveal>
+    <div class="ba" id="ba" style="--pos:50%">
+      <img src="{{ 'tryon-after-vana-chitra.jpg' | asset_url }}" alt="Try-on result: wearing Vana Chitra" class="ba-after" loading="lazy">
+      <img src="{{ 'tryon-before.jpg' | asset_url }}" alt="Original photo" class="ba-before" loading="lazy">
+      <div class="ba-line"><button class="ba-handle" role="slider" aria-label="Compare before and after" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">⟷</button></div>
+      <span class="ba-tag l">Your photo</span><span class="ba-tag r">Vana Chitra</span>
+    </div>
+    {%- if demo.images[1] -%}<a class="ts-swatch" href="{{ demo.url }}"><img src="{{ demo.images[1] | image_url: width: 300 }}" alt="" loading="lazy"><span>Uses the real saree's body, pallu &amp; blouse fabric</span></a>{%- endif -%}
+    <small class="ts-fine">Sample person is AI-generated for this demo.</small>
+  </div>
+</section>

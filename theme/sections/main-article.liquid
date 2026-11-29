@@ -1,0 +1,9 @@
+<div class="wrap policy-page">
+  <article><div class="eyebrow">{{ article.published_at | date: '%d %b %Y' }}</div><h1 class="page-title">{{ article.title }}</h1>
+    {%- if article.image -%}<img src="{{ article.image | image_url: width: 1400 }}" alt="{{ article.title | escape }}" style="border-radius:var(--r);margin:10px 0 24px">{%- endif -%}
+    <div class="rte">{{ article.content }}</div>
+    <p><a class="btn line" href="{{ blog.url }}">Back to {{ blog.title }}</a></p></article>
+</div>
+{% schema %}
+{ "name": "Article", "settings": [] }
+{% endschema %}

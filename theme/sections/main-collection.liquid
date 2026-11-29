@@ -1,0 +1,33 @@
+{%- comment -%}
+  Collection / all sarees. All products load on one page (up to 250) so the type chips and sort work instantly,
+  like the original storefront.
+{%- endcomment -%}
+{%- if collection.image and collection.handle != 'all' -%}
+  <div class="col-hero"><img src="{{ collection.image | image_url: width: 2000 }}" alt="{{ collection.image.alt | default: collection.title | escape }}" data-parallax="-8"></div>
+{%- endif -%}
+<div class="wrap" data-collection>
+  <div class="list-head">
+    <div class="eyebrow">{% if collection.handle == 'all' %}Shop{% else %}Collection{% endif %}</div>
+    <h1 class="page-title">{% if collection.handle == 'all' %}All sarees{% else %}{% render 'col-title', title: collection.title %}{% endif %}</h1>
+    <p id="count">{{ collection.products_count }} sarees</p>
+  </div>
+  {%- paginate collection.products by 250 -%}
+    {%- capture kinds -%}{%- for p in collection.products -%}{%- capture k -%}{% render 'kind', type: p.type %}{%- endcapture -%}{%- if k != blank -%}{{ k }}|{%- endif -%}{%- endfor -%}{%- endcapture -%}
+    {%- assign kinds = kinds | split: '|' | uniq | sort -%}
+    <div class="filters">
+      <button class="chip on" data-kind="">All</button>
+      {%- for k in kinds -%}<button class="chip" data-kind="{{ k | escape }}">{{ k }}</button>{%- endfor -%}
+      <select id="sort" aria-label="Sort"><option value="featured">Featured</option><option value="new">Newest</option><option value="price-asc">Price: low to high</option><option value="price-desc">Price: high to low</option></select>
+    </div>
+    <div class="try-strip"><span>✦ Not sure how it'll look? Tap <b>Try on</b> on any saree to see it on you.</span><a href="/pages/virtual-try-on">How it works</a></div>
+    <div class="grid" id="grid">
+      {%- for p in collection.products -%}{%- if p.available -%}{% render 'card', p: p %}{%- endif -%}{%- endfor -%}
+      {%- for p in collection.products -%}{%- unless p.available -%}{% render 'card', p: p %}{%- endunless -%}{%- endfor -%}
+    </div>
+    <div class="empty" id="none"{% if collection.products_count > 0 %} hidden{% endif %}>Nothing matches. Try another filter.</div>
+    {%- if paginate.pages > 1 -%}<div class="pager">{{ paginate | default_pagination }}</div>{%- endif -%}
+  {%- endpaginate -%}
+</div>
+{% schema %}
+{ "name": "Collection", "settings": [] }
+{% endschema %}

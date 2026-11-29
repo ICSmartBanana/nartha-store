@@ -1,0 +1,17 @@
+{%- comment -%}
+  Product card. Params: p (product). data-* attributes drive the client-side filter and sort on collection pages.
+{%- endcomment -%}
+{%- capture kind -%}{% render 'kind', type: p.type %}{%- endcapture -%}
+{%- if kind == blank -%}{%- capture kind -%}{% render 'col-title', title: p.collections.first.title %}{%- endcapture -%}{%- endif -%}
+{%- assign v = p.selected_or_first_available_variant -%}
+<a class="card" href="{{ p.url }}" data-cursor="View" data-price="{{ p.price }}" data-created="{{ p.created_at | date: '%s' }}" data-avail="{% if p.available %}1{% else %}0{% endif %}" data-kind="{{ kind | escape }}">
+  <div class="ph">
+    {%- if p.featured_image -%}<img loading="lazy" src="{{ p.featured_image | image_url: width: 600 }}" alt="{{ p.title | escape }}" width="600" height="{{ 600 | divided_by: p.featured_image.aspect_ratio | round }}">{%- endif -%}
+    {%- if p.images[1] -%}<img loading="lazy" src="{{ p.images[1] | image_url: width: 600 }}" alt="">{%- endif -%}
+    {%- if p.available == false -%}<span class="tag sold">Sold out</span>
+    {%- elsif p.compare_at_price > p.price -%}<span class="tag">{{ p.compare_at_price | minus: p.price | times: 100 | divided_by: p.compare_at_price }}% off</span>{%- endif -%}
+    {%- if p.available -%}<button class="quick-try" data-try="{{ p.handle }}" data-cursor="Try on" aria-label="Try {{ p.title | escape }} on">✦ Try on</button>{%- endif -%}
+  </div>
+  <div class="meta"><div class="kind">{{ kind }}</div><h3>{{ p.title }}</h3>
+    <div class="price">{{ p.price | money_without_trailing_zeros }}{% if p.compare_at_price > p.price %}<s>{{ p.compare_at_price | money_without_trailing_zeros }}</s>{% endif %}</div></div>
+</a>

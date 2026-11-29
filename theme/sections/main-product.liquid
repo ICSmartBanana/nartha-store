@@ -1,0 +1,69 @@
+{%- liquid
+  assign p = product
+  assign v = p.selected_or_first_available_variant
+  assign c = nil
+  for col in p.collections
+    unless col.handle == 'all' or col.handle == 'frontpage'
+      assign c = col
+      break
+    endunless
+  endfor
+  assign off = 0
+  if p.compare_at_price > p.price
+    assign off = p.compare_at_price | minus: p.price | times: 100 | divided_by: p.compare_at_price
+  endif
+-%}
+{%- capture kind -%}{% render 'kind', type: p.type %}{%- endcapture -%}
+<div class="wrap" data-product="{{ p.handle }}">
+  <div class="crumbs"><a href="{{ routes.root_url }}">Home</a> / {% if c %}<a href="{{ c.url }}">{% render 'col-title', title: c.title %}</a> / {% endif %}{{ p.title }}</div>
+  <div class="pdp">
+    <div class="gallery">
+      <div class="thumbs">{%- for im in p.images -%}<button class="{% if forloop.first %}on{% endif %}" data-img="{{ im | image_url: width: 1200 }}" aria-label="Image {{ forloop.index }}"><img src="{{ im | image_url: width: 160 }}" alt="" loading="lazy"></button>{%- endfor -%}</div>
+      <div class="main-img" data-cursor="Zoom">{%- if p.featured_image -%}<img id="mainImg" src="{{ p.featured_image | image_url: width: 1200 }}" alt="{{ p.featured_image.alt | default: p.title | escape }}" width="1200" height="{{ 1200 | divided_by: p.featured_image.aspect_ratio | round }}">{%- endif -%}</div>
+    </div>
+    <div class="info">
+      <div class="eyebrow">{% if c %}{% render 'col-title', title: c.title %}{% endif %}{% if kind != blank %} · {{ kind }}{% endif %}</div>
+      <h1 class="page-title">{{ p.title }}</h1>
+      <div class="price">{{ v.price | money_without_trailing_zeros }}{% if off > 0 %}<s>{{ p.compare_at_price | money_without_trailing_zeros }}</s><span class="off">{{ off }}% off</span>{% endif %}</div>
+      <div class="tax">Inclusive of all taxes · Free shipping across India</div>
+      <div class="stock{% unless p.available %} out{% endunless %}">{% if p.available %}In stock · dispatched in 1–2 business days{% else %}Sold out{% endif %}</div>
+      {%- if p.available -%}
+        {%- unless p.has_only_default_variant -%}
+          <div class="field"><label for="variant">Option</label><select id="variant" data-variant-select>{%- for vv in p.variants -%}<option value="{{ vv.id }}"{% if vv.id == v.id %} selected{% endif %}{% unless vv.available %} disabled{% endunless %}>{{ vv.title }} · {{ vv.price | money_without_trailing_zeros }}</option>{%- endfor -%}</select></div>
+        {%- endunless -%}
+        <div class="try-card" data-cursor="Try on">
+          <div class="tc-art" data-loom="pdpLoom"></div>
+          <div><b>See it on you before you buy</b><p>Upload one full-length photo and we'll drape <i>{{ p.title }}</i> on you, with pleats, pallu and blouse.</p>
+          <button class="btn dark" data-try="{{ p.handle }}">✦ Try it on me</button><span class="tc-note">{{ settings.weekly_limit }} free try-ons a week</span></div></div>
+        <div class="actions"><button class="btn red block" data-add="{{ v.id }}" data-cursor="Add">Add to bag</button><button class="btn line block" data-buy="{{ v.id }}" data-cursor="Buy">Buy now</button></div>
+      {%- else -%}
+        <div class="actions"><button class="btn block" disabled>Sold out</button>{% if c %}<a class="btn line block" href="{{ c.url }}">See similar sarees</a>{% endif %}</div>
+      {%- endif -%}
+      <div class="perks"><div>🌿<br>Pure cotton</div><div>🧵<br>Handcrafted</div><div>🔒<br>Secure checkout</div></div>
+      <details class="acc" open><summary>Description</summary><div class="rte">{{ p.description }}
+        <div class="chips">{%- assign shown = 0 -%}{%- for t in p.tags -%}{%- assign tl = t | downcase -%}{%- unless tl contains 'nartha' or tl contains 'saree' or tl contains 'collection' or shown >= 8 -%}<span>{{ t | replace: '-', ' ' }}</span>{%- assign shown = shown | plus: 1 -%}{%- endunless -%}{%- endfor -%}</div></div></details>
+      <details class="acc"><summary>Shipping</summary><div>Orders are processed in 1–2 business days (not on Sundays or public holidays) and usually delivered in 3–7 business days across India, with tracking by email or WhatsApp. <a href="/policies/shipping-policy">Shipping policy</a></div></details>
+      <details class="acc"><summary>Returns</summary><div>Return requests within 3 days of delivery for unused, unwashed sarees with tags intact. Sale and discounted items are not returnable. <a href="/policies/refund-policy">Refund policy</a></div></details>
+      <details class="acc"><summary>Care</summary><div>Handcrafted cotton: dry clean or gentle hand wash in cold water the first few times, dry in shade, and iron on medium. Slight variations in colour and print are part of the craft.</div></details>
+    </div>
+  </div>
+  {%- if c -%}
+    {%- assign shown = 0 -%}
+    {%- capture related -%}{%- for r in c.products -%}{%- if r.id != p.id and r.available and shown < 4 -%}{% render 'card', p: r %}{%- assign shown = shown | plus: 1 -%}{%- endif -%}{%- endfor -%}{%- endcapture -%}
+    {%- if shown > 0 -%}<section class="sec"><div class="sec-head" data-reveal><h2>From the same collection</h2><a href="{{ c.url }}">View all</a></div><div class="grid">{{ related }}</div></section>{%- endif -%}
+  {%- endif -%}
+</div>
+{%- if p.available -%}<div class="mbar"><button class="btn dark" data-try="{{ p.handle }}">✦ Try on</button><button class="btn red" data-add="{{ v.id }}">Add to bag · {{ v.price | money_without_trailing_zeros }}</button></div>{%- endif -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org/", "@type": "Product",
+  "name": {{ p.title | json }}, "url": {{ shop.url | append: p.url | json }},
+  {% if p.featured_image %}"image": [{{ p.featured_image | image_url: width: 1200 | prepend: 'https:' | json }}],{% endif %}
+  "description": {{ p.description | strip_html | truncate: 500 | json }}, "brand": { "@type": "Brand", "name": "NARTHA" },
+  "offers": { "@type": "Offer", "priceCurrency": {{ cart.currency.iso_code | json }}, "price": {{ v.price | divided_by: 100.0 | json }},
+    "availability": "https://schema.org/{% if p.available %}InStock{% else %}OutOfStock{% endif %}", "url": {{ shop.url | append: p.url | json }} }
+}
+</script>
+{% schema %}
+{ "name": "Product", "settings": [] }
+{% endschema %}

@@ -1,0 +1,14 @@
+<div class="wrap">
+  <div class="list-head"><div class="eyebrow">Shop</div><h1 class="page-title">Collections</h1></div>
+  <div class="banners">
+    {%- for c in collections -%}
+      {%- if c.handle == 'all' or c.products_count == 0 -%}{%- continue -%}{%- endif -%}
+      <a class="banner" href="{{ c.url }}" data-cursor="Explore">
+        <div class="banner-img" data-unveil>{%- if c.image -%}<img loading="lazy" src="{{ c.image | image_url: width: 1600 }}" alt="{{ c.title | escape }}">{%- elsif c.products.first.featured_image -%}<img loading="lazy" src="{{ c.products.first.featured_image | image_url: width: 1600 }}" alt="{{ c.title | escape }}">{%- endif -%}</div>
+        <div class="banner-meta" data-reveal><span>{{ c.products_count }} sarees</span><b>Explore {% render 'col-title', title: c.title %} →</b></div></a>
+    {%- endfor -%}
+  </div>
+</div>
+{% schema %}
+{ "name": "Collections list", "settings": [] }
+{% endschema %}
