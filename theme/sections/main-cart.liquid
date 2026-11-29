@@ -15,14 +15,14 @@
             <div class="cl-info">
               <a href="{{ item.url }}"><h3>{{ item.product.title }}</h3></a>
               {%- unless item.product.has_only_default_variant -%}<small>{{ item.variant.title }}</small>{%- endunless -%}
-              <div class="price">{{ item.final_price | money_without_trailing_zeros }}{% if item.original_price > item.final_price %}<s>{{ item.original_price | money_without_trailing_zeros }}</s>{% endif %}</div>
-              {%- for d in item.line_level_discount_allocations -%}<small class="save">{{ d.discount_application.title }} (−{{ d.amount | money_without_trailing_zeros }})</small>{%- endfor -%}
+              <div class="price">{% render 'inr', a: item.final_price %}{% if item.original_price > item.final_price %}<s>{% render 'inr', a: item.original_price %}</s>{% endif %}</div>
+              {%- for d in item.line_level_discount_allocations -%}<small class="save">{{ d.discount_application.title }} (−{% render 'inr', a: d.amount %})</small>{%- endfor -%}
               <div class="qty"><button type="button" data-line-qty="{{ forloop.index }}" data-delta="-1" aria-label="Less">−</button>
                 <input type="number" name="updates[]" id="q{{ forloop.index }}" value="{{ item.quantity }}" min="0" aria-label="Quantity">
                 <button type="button" data-line-qty="{{ forloop.index }}" data-delta="1" aria-label="More">+</button></div>
               <a class="rm" href="{{ item.url_to_remove }}">Remove</a>
             </div>
-            <div class="cl-total">{{ item.final_line_price | money_without_trailing_zeros }}</div>
+            <div class="cl-total">{% render 'inr', a: item.final_line_price %}</div>
           </div>
         {%- endfor -%}
         <div class="cart-note field"><label for="note">Order note <span class="opt">optional</span></label><textarea id="note" name="note" rows="2" placeholder="Gift message or delivery instructions">{{ cart.note }}</textarea></div>
@@ -30,9 +30,9 @@
       <aside class="cart-summary">
         <h2>Summary</h2>
         {%- assign mrp = 0 -%}{%- for item in cart.items -%}{%- assign unit = item.original_price -%}{%- if item.variant.compare_at_price > unit -%}{%- assign unit = item.variant.compare_at_price -%}{%- endif -%}{%- assign mrp = unit | times: item.quantity | plus: mrp -%}{%- endfor -%}
-        {%- if mrp > cart.total_price -%}<div class="row save"><span>You save</span><span>{{ mrp | minus: cart.total_price | money_without_trailing_zeros }}</span></div>{%- endif -%}
-        {%- for d in cart.cart_level_discount_applications -%}<div class="row save"><span>{{ d.title }}</span><span>−{{ d.total_allocated_amount | money_without_trailing_zeros }}</span></div>{%- endfor -%}
-        <div class="row"><span>Subtotal</span><b>{{ cart.total_price | money_without_trailing_zeros }}</b></div>
+        {%- if mrp > cart.total_price -%}{%- assign saved = mrp | minus: cart.total_price -%}<div class="row save"><span>You save</span><span>{% render 'inr', a: saved %}</span></div>{%- endif -%}
+        {%- for d in cart.cart_level_discount_applications -%}<div class="row save"><span>{{ d.title }}</span><span>−{% render 'inr', a: d.total_allocated_amount %}</span></div>{%- endfor -%}
+        <div class="row"><span>Subtotal</span><b>{% render 'inr', a: cart.total_price %}</b></div>
         <small>Free shipping across India. Taxes and any charges are shown at checkout.</small>
         <button type="submit" name="checkout" id="checkout" class="btn red block cart__checkout-button" data-cursor="Checkout">Checkout securely</button>
         <button type="submit" name="update" class="btn line block cart-update" hidden>Update bag</button>

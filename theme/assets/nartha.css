@@ -572,3 +572,4 @@ html.seen #loader{display:none}
   .cart-line img{width:84px}
   .cl-total{grid-column:2}
 }
+.cart-update[hidden],.btn[hidden]{display:none!important}

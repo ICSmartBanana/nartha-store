@@ -24,12 +24,12 @@
     <div class="info">
       <div class="eyebrow">{% if c %}{% render 'col-title', title: c.title %}{% endif %}{% if kind != blank %} · {{ kind }}{% endif %}</div>
       <h1 class="page-title">{{ p.title }}</h1>
-      <div class="price">{{ v.price | money_without_trailing_zeros }}{% if off > 0 %}<s>{{ p.compare_at_price | money_without_trailing_zeros }}</s><span class="off">{{ off }}% off</span>{% endif %}</div>
+      <div class="price">{% render 'inr', a: v.price %}{% if off > 0 %}<s>{% render 'inr', a: p.compare_at_price %}</s><span class="off">{{ off }}% off</span>{% endif %}</div>
       <div class="tax">Inclusive of all taxes · Free shipping across India</div>
       <div class="stock{% unless p.available %} out{% endunless %}">{% if p.available %}In stock · dispatched in 1–2 business days{% else %}Sold out{% endif %}</div>
       {%- if p.available -%}
         {%- unless p.has_only_default_variant -%}
-          <div class="field"><label for="variant">Option</label><select id="variant" data-variant-select>{%- for vv in p.variants -%}<option value="{{ vv.id }}"{% if vv.id == v.id %} selected{% endif %}{% unless vv.available %} disabled{% endunless %}>{{ vv.title }} · {{ vv.price | money_without_trailing_zeros }}</option>{%- endfor -%}</select></div>
+          <div class="field"><label for="variant">Option</label><select id="variant" data-variant-select>{%- for vv in p.variants -%}<option value="{{ vv.id }}"{% if vv.id == v.id %} selected{% endif %}{% unless vv.available %} disabled{% endunless %}>{{ vv.title }} · {% render 'inr', a: vv.price %}</option>{%- endfor -%}</select></div>
         {%- endunless -%}
         <div class="try-card" data-cursor="Try on">
           <div class="tc-art" data-loom="pdpLoom"></div>
@@ -53,7 +53,7 @@
     {%- if shown > 0 -%}<section class="sec"><div class="sec-head" data-reveal><h2>From the same collection</h2><a href="{{ c.url }}">View all</a></div><div class="grid">{{ related }}</div></section>{%- endif -%}
   {%- endif -%}
 </div>
-{%- if p.available -%}<div class="mbar"><button class="btn dark" data-try="{{ p.handle }}">✦ Try on</button><button class="btn red" data-add="{{ v.id }}">Add to bag · {{ v.price | money_without_trailing_zeros }}</button></div>{%- endif -%}
+{%- if p.available -%}<div class="mbar"><button class="btn dark" data-try="{{ p.handle }}">✦ Try on</button><button class="btn red" data-add="{{ v.id }}">Add to bag · {% render 'inr', a: v.price %}</button></div>{%- endif -%}
 <script type="application/ld+json">
 {
   "@context": "https://schema.org/", "@type": "Product",

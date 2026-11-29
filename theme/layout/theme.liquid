@@ -139,12 +139,15 @@
 <aside class="sheet right" id="bagSheet" aria-hidden="true">
   <div class="sheet-head"><h3>Your bag</h3><button class="icon-btn" data-close aria-label="Close">✕</button></div>
   <div id="bagBody" class="bag-body"></div>
+  {%- comment -%} Left out on the cart page, so Shiprocket attaches to the cart page's own checkout button. {%- endcomment -%}
+  {%- unless template.name == 'cart' -%}
   <form action="{{ routes.cart_url }}" method="post" id="bagForm" class="bag-foot"{% if cart.item_count == 0 %} hidden{% endif %}>
     <div id="bagTotals"></div>
     <small>Free shipping across India. Taxes and any charges are shown at checkout.</small>
     <button type="submit" name="checkout" id="checkout" class="btn red block cart__checkout-button" data-cursor="Checkout">Checkout securely</button>
     <a class="secure" href="{{ routes.cart_url }}">View full bag</a>
   </form>
+  {%- endunless -%}
 </aside>
 
 <!-- Try-on -->

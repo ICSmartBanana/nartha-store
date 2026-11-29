@@ -13,5 +13,5 @@
     {%- if p.available -%}<button class="quick-try" data-try="{{ p.handle }}" data-cursor="Try on" aria-label="Try {{ p.title | escape }} on">✦ Try on</button>{%- endif -%}
   </div>
   <div class="meta"><div class="kind">{{ kind }}</div><h3>{{ p.title }}</h3>
-    <div class="price">{{ p.price | money_without_trailing_zeros }}{% if p.compare_at_price > p.price %}<s>{{ p.compare_at_price | money_without_trailing_zeros }}</s>{% endif %}</div></div>
+    <div class="price">{% render 'inr', a: p.price %}{% if p.compare_at_price > p.price %}<s>{% render 'inr', a: p.compare_at_price %}</s>{% endif %}</div></div>
 </a>

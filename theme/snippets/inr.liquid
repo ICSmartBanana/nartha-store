@@ -1,0 +1,1 @@
+{%- comment -%} Price as ₹1,299 (store format without currency and trailing .00). Param: a (amount in paise). {%- endcomment -%}₹{{ a | money_without_currency | remove: '.00' -}}
