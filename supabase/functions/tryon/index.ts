@@ -27,13 +27,15 @@ const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE
 
 function prompt(title: string, type: string) {
   return `Virtual saree try-on of the saree "${title}"${type ? ` (${type})` : ""}. Image 1 is the customer. ` +
-    `Image 2 shows a model wearing the saree — use it only for how the saree is worn and its overall colours; never copy the model, her face or her jewellery. ` +
-    `If an image 3 is given, it is the fabric detail collage and is the exact reference for the textile: its panels show the saree body pattern, the pallu design and the blouse fabric (identify which panel is which). ` +
-    `Dress the customer in this saree in Nivi style: the body and pleats use exactly the body pattern with its border, the pallu shows exactly the pallu design, and the short-sleeve blouse is stitched from exactly the blouse fabric. ` +
-    `Match motif shapes, scale, spacing and colours precisely; do not invent or simplify patterns. Where image 2 and the collage disagree (for example the blouse), always follow the collage. ` +
+    `Image 2 shows a model wearing this exact saree and is the PRIMARY reference: copy how the saree looks when worn from it — which part of the fabric goes where, the drape, the colours, the scale of motifs and the proportions of body, border and pallu. Never copy the model herself, her face or her jewellery. ` +
+    `If an image 3 is given, it is a fabric detail collage and is only a SUPPORTING close-up to keep the textile accurate (motif shapes, weave, colours). It has separate labelled or visually distinct panels for up to four parts: ` +
+    `(a) the saree BODY fabric — always present; (b) the PALLU — always present, the decorative end piece; (c) the BORDER — optional, a narrow strip; (d) the BLOUSE fabric — optional. Identify each panel separately and never merge two panels into one part. ` +
+    `Rules for each part: the body fabric covers the pleats, the skirt and the section wrapped around the waist. The border is ONLY a narrow edging that runs along the lengthwise edges of the saree — along the hem at the feet, up the pleat edges, and along the long edges of the pallu — with the same width relative to the saree as in image 2. ` +
+    `The pallu's own field shows ONLY the pallu design; do NOT fill the pallu with the border pattern, do not tile or repeat the border across the pallu, and do not blend border and pallu motifs together. ` +
+    `If a blouse panel is given, stitch a short-sleeve blouse from exactly that fabric; if not, take the blouse from image 2. If no border panel is given, take the border from image 2. ` +
+    `Where image 2 and the collage seem to disagree about placement, follow image 2; use the collage only for fine fabric detail. Do not invent or simplify patterns. Dress the customer in Nivi style. ` +
     `Pleats tucked at the waist, slightly uneven and softly overlapping the way real handloom cotton falls, with small natural creases and a little volume at the hem — not stiff or perfectly symmetrical. ` +
     `The pallu goes over her left shoulder and is then brought forward and draped loosely over her left forearm, hanging in front of her body at her side so the full pallu design is clearly visible from the front. ` +
-    `Reproduce the saree's exact colours, motifs, weave, border and pallu design faithfully; do not invent new patterns. ` +
     `Keep her face, glasses, hair, skin tone, body shape and size, feet, the background and everything in the room exactly as in image 1; only her left arm bends slightly to hold the pallu. ` +
     `Photorealistic phone photo, full body head to toe.`;
 }
@@ -95,7 +97,7 @@ Deno.serve(async (req) => {
   const refUrls = ((product.images ?? []) as string[]).slice(0, 2).map((u) => u.replace(/^\/\//, "https://"));
   if (!refUrls.length) return json({ error: "no_product_image" }, 422);
 
-  const tag = new TextEncoder().encode("|" + body.handle + "|v4");
+  const tag = new TextEncoder().encode("|" + body.handle + "|v5");
   const hashInput = new Uint8Array(photo.byteLength + tag.byteLength);
   hashInput.set(photo, 0); hashInput.set(tag, photo.byteLength);
   const hash = await sha256(hashInput.buffer);
