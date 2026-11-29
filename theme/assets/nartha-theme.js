@@ -178,19 +178,20 @@ const CONSENT_TEXT = "Send me new arrivals and offers on WhatsApp and email. I c
 const PENDING_KEY = "nartha_pending_contact";
 const mobileDigits = (v) => { let d = String(v || "").replace(/\D/g, ""); if (/^(91|0)[6-9]\d{9}$/.test(d)) d = d.slice(-10); return d; };
 const validMobile = (d) => /^[6-9]\d{9}$/.test(d);
-function contactFields(d = {}) {
-  return `<div class="field"><label for="mob">Mobile number <span class="opt">optional</span></label>
+function contactFields(d = {}, withEmail = false) {
+  return `${withEmail ? `<div class="field"><label for="cem">Email <span class="opt">optional</span></label><input id="cem" type="email" autocomplete="email" placeholder="you@example.com" value="${esc(d.email || "")}"></div>` : ""}<div class="field"><label for="mob">Mobile number <span class="opt">optional</span></label>
       <div class="tel"><span>+91</span><input id="mob" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="14" placeholder="98765 43210" value="${esc(d.phone || "")}"></div></div>
     <label class="consent"><input type="checkbox" id="optin"${d.consent ? " checked" : ""}><span>${esc(CONSENT_TEXT)} <a href="/pages/try-on-privacy" target="_blank" rel="noopener">How we use it</a></span></label>`;
 }
 function readContactFields() {
   const phone = mobileDigits($("#mob")?.value);
-  return { phone, consent: !!$("#optin")?.checked, ok: !phone || validMobile(phone) };
+  const email = ($("#cem")?.value || "").trim();
+  return { phone, email, consent: !!$("#optin")?.checked, ok: (!phone || validMobile(phone)) && (!email || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) };
 }
-async function saveContact({ phone, consent }, source) {
+async function saveContact({ phone, consent, email }, source) {
   const { data, error } = await (await getSb()).rpc("save_contact", {
     p_phone: phone || null, p_consent: consent, p_consent_text: consent === null ? null : CONSENT_TEXT,
-    p_source: source, p_user_agent: navigator.userAgent,
+    p_source: source, p_user_agent: navigator.userAgent, p_email: email || null,
   });
   if (error) throw error;
   T.contact = data;
@@ -215,7 +216,7 @@ async function loadContact() {
   if (T.contact !== undefined) return T.contact;
   await flushPendingContact();
   if (T.contact !== undefined) return T.contact;
-  const { data, error } = await (await getSb()).from("contacts").select("phone,marketing_consent").maybeSingle();
+  const { data, error } = await (await getSb()).from("contacts").select("phone,email,marketing_consent").maybeSingle();
   if (!error) T.contact = data; // null = never asked
   return T.contact ?? null;
 }
@@ -227,11 +228,11 @@ function renderContactCard(err = "") {
   if (editing) {
     box.innerHTML = `<div class="cc">${err ? `<div class="err">${esc(err)}</div>` : ""}
       <b>${c ? "Get updates" : "Stay in the loop"}</b><p class="hint">New weaves and offers, a few times a month.</p>
-      ${contactFields({ phone: c?.phone ? c.phone.slice(3) : T.draft.phone, consent: false })}
+      ${contactFields({ phone: c?.phone ? c.phone.slice(3) : T.draft.phone, email: c?.email || "", consent: false }, T.anon)}
       <div class="row"><button class="btn dark" id="ccSave">Save</button><button class="btn line" id="ccSkip">${c ? "Cancel" : "Not now"}</button></div></div>`;
     $("#ccSave").onclick = async () => {
       const f = readContactFields();
-      if (!f.ok) return renderContactCard("Please enter a 10-digit Indian mobile number, or leave it empty.");
+      if (!f.ok) return renderContactCard("Please check the email and 10-digit mobile number, or leave them empty.");
       $("#ccSave").disabled = true;
       try { await saveContact(f, c ? "tryon_settings" : "tryon_prompt"); box.dataset.edit = ""; renderContactCard(); }
       catch { renderContactCard("We couldn't save that. Please try again."); }
@@ -349,8 +350,17 @@ async function openTryOn(handle) {
   A.weave($("#qLoom"), { rows: 6, rowTime: 0.2 });
   T.p = await getProduct(handle).catch(() => null);
   if (!T.p) { tBody().innerHTML = `<div class="err">We couldn't load this saree. Please refresh and try again.</div>`; return; }
-  const { data: { session } } = await (await getSb()).auth.getSession();
-  if (!session) return stepSignIn();
+  // No email sign-in needed: start an anonymous session (one private ID per browser). Every try-on is
+  // still recorded against it, and the weekly + daily limits still apply. Falls back to email sign-in
+  // if anonymous sign-ins are switched off in Supabase.
+  const sb = await getSb();
+  let { data: { session } } = await sb.auth.getSession();
+  if (!session) {
+    const { data, error } = await sb.auth.signInAnonymously();
+    if (error || !data?.session) return stepSignIn();
+    session = data.session;
+  }
+  T.anon = !!session.user?.is_anonymous;
   stepPhoto();
 }
 function stepSignIn(err = "") {

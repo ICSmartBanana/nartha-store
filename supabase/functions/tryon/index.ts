@@ -1,5 +1,5 @@
 // NARTHA virtual try-on. Holds the image-API key server-side and enforces limits:
-//  - signed-in users only
+//  - a Supabase session is required (anonymous visitors included)
 //  - WEEKLY_LIMIT try-ons per user per rolling 7 days (failed ones don't count)
 //  - DAILY_CAP try-ons across the whole site per day (budget kill switch)
 //  - same photo + same saree returns the saved result for free
@@ -56,7 +56,8 @@ Deno.serve(async (req) => {
   const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer /, "");
   const { data: auth } = await admin.auth.getUser(token);
   const user = auth?.user;
-  if (!user || user.is_anonymous) return json({ error: "sign_in_required" }, 401);
+  // Anonymous sessions are allowed: try-on works without an email sign-in. Limits still apply per visitor and per day.
+  if (!user) return json({ error: "sign_in_required" }, 401);
 
   const body = await req.json().catch(() => null) as { action?: string; photo?: string; handle?: string } | null;
 
