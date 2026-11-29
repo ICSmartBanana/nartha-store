@@ -65,6 +65,13 @@ Each try-on sends the customer photo + the product's two images (model shot and 
 - Preview the post design locally: `python scripts/publish_shares.py --preview result.png <product-handle> out/`
 - Schema: `supabase/migrations/20261123000000_shares.sql`.
 
+## Insights (observability)
+- **Page:** `https://www.nartha.in/pages/insights` (hidden, not indexed). Sign in with an email listed in `share_admins`; anyone else gets nothing back.
+- **What it shows:** try-ons per day, AI spend per day (₹ and $), visitors (no sign-in vs email), the try-on funnel (opened → photo → drape → result → added to bag), most-tried sarees, recent try-ons, errors, contacts/opt-ins and shares. Period: 7/30/90 days.
+- **Cost:** every new try-on stores the image API's token usage (`tryons.input_text_tokens`, `input_image_tokens`, `output_tokens`, `model`, `ms`). Prices live in `model_prices` (USD per 1M tokens): edit that row if OpenAI changes prices, or add a row if you change `OPENAI_IMAGE_MODEL`. Older try-ons without usage use `est_per_image`. The ₹ rate is `ops_config.usd_inr`. For the actual bill, check platform.openai.com → Usage.
+- **Funnel events:** `events` table, written through `log_event()` only by visitors who already opened try-on (plain browsing isn't logged; use Shopify Analytics for that). Orders placed after adding from a try-on carry the cart attribute "Virtual try-on: yes", if the checkout passes it through.
+- Schema: `supabase/migrations/20261129000000_insights.sql`. Raw numbers in the SQL editor: `select admin_stats(30);` needs an admin session, so use the tables directly there.
+
 ## Supabase secrets (Dashboard → Edge Functions → Secrets)
 - `OPENAI_API_KEY` — required
 - `OPENAI_IMAGE_MODEL` — default `gpt-image-1`; set to the newest GPT Image model

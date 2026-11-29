@@ -111,7 +111,7 @@ export default async function insights({ root, getSb, esc }) {
       </div>
       <div class="grid2">
         <div class="panel"><h2>Try-ons per day</h2><p class="sub">Successful try-ons. Hover a bar for details.</p><div class="chart" id="chTry"></div></div>
-        <div class="panel"><h2>AI spend per day</h2><p class="sub">In ₹ at ${nf(rate)} per $${est ? ". Older try-ons use an estimated cost" : ""}.</p><div class="chart" id="chCost"></div></div>
+        <div class="panel"><h2>AI spend per day</h2><p class="sub">In ₹, at ₹${nf(rate)} per US$1${est ? ". Older try-ons use an estimated cost" : ""}.</p><div class="chart" id="chCost"></div></div>
       </div>
       <div class="grid2">
         <div class="panel"><h2>Try-on funnel</h2><p class="sub">Unique visitors at each step (tracking started 29 Nov 2026).</p><div class="funnel" id="funnel"></div>
@@ -153,15 +153,15 @@ export default async function insights({ root, getSb, esc }) {
     const cw = (W - L - Rt) / Math.max(1, rows.length), bw = Math.max(2, Math.min(18, cw - 2));
     const y = (v) => T + (H - T - B) * (1 - v / top);
     let g = "";
-    for (let v = 0; v <= top + 1e-9; v += step) g += `<line x1="${L}" x2="${W - Rt}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${fmt(v)}</text>`;
+    for (let v = 0; v <= top + 1e-9; v += step) g += `<line x1="${L}" x2="${W - Rt}" y1="${y(v)}" y2="${y(v)}" style="stroke:var(--line);stroke-width:1"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" style="fill:var(--muted)">${fmt(v)}</text>`;
     const every = Math.ceil(rows.length / 8);
     const marks = rows.map((r, i) => {
       const x = L + i * cw + (cw - bw) / 2, h = (H - T - B) - (y(r.v) - T), r4 = Math.min(4, bw / 2, h);
-      const bar = r.v > 0 ? `<path d="M${x},${H - B} V${y(r.v) + r4} q0,-${r4} ${r4},-${r4} h${bw - 2 * r4} q${r4},0 ${r4},${r4} V${H - B} Z" fill="${color}"/>` : "";
-      const lab = i % every === 0 ? `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle" font-size="11" fill="var(--muted)">${new Date(r.day + "T00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</text>` : "";
+      const bar = r.v > 0 ? `<path d="M${x},${H - B} V${y(r.v) + r4} q0,-${r4} ${r4},-${r4} h${bw - 2 * r4} q${r4},0 ${r4},${r4} V${H - B} Z" style="fill:${color}"/>` : "";
+      const lab = i % every === 0 ? `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle" font-size="11" style="fill:var(--muted)">${new Date(r.day + "T00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</text>` : "";
       return `${bar}${lab}<rect x="${L + i * cw}" y="${T}" width="${cw}" height="${H - T - B}" fill="transparent" data-i="${i}"/>`;
     }).join("");
-    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Daily chart">${g}<line x1="${L}" x2="${W - Rt}" y1="${H - B}" y2="${H - B}" stroke="var(--ink-2)" stroke-width="1"/>${marks}</svg><div class="tip"></div>`;
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Daily chart">${g}<line x1="${L}" x2="${W - Rt}" y1="${H - B}" y2="${H - B}" style="stroke:var(--ink-2);stroke-width:1"/>${marks}</svg><div class="tip"></div>`;
     const tip = el.querySelector(".tip"), svg = el.querySelector("svg");
     svg.addEventListener("pointermove", (e) => {
       const i = e.target.dataset?.i; if (i == null) { tip.style.opacity = 0; return; }
