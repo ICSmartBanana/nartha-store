@@ -78,13 +78,16 @@ Deno.serve(async (req) => {
 
   if (!TRYON_ENABLED) return json({ error: "paused" }, 503);
   if (!OPENAI_KEY) return json({ error: "not_configured" }, 503);
-  if (!body?.photo || !body?.handle || !/^[\w\-\p{L}\p{N}%]+$/u.test(body.handle)) return json({ error: "bad_request" }, 400);
+  // Shopify handles can contain emoji and other symbols (e.g. "🌿-dhumra-valli-…"), so only block
+  // characters that could change the store URL. Accept raw or percent-encoded handles.
+  if (body?.handle) { try { body.handle = decodeURIComponent(body.handle); } catch { /* keep as sent */ } }
+  if (!body?.photo || !body?.handle || body.handle.length > 255 || /[\/\\?#\s]|\.\./.test(body.handle)) return json({ error: "bad_request" }, 400);
 
   const photo = Uint8Array.from(atob(body.photo.replace(/^data:image\/\w+;base64,/, "")), (c) => c.charCodeAt(0));
   if (photo.byteLength > MAX_PHOTO_BYTES) return json({ error: "photo_too_large" }, 413);
 
   // Product comes from the store itself, never from the browser.
-  const pr = await fetch(`${STORE}/products/${body.handle}.js`);
+  const pr = await fetch(`${STORE}/products/${encodeURIComponent(body.handle)}.js`);
   if (!pr.ok) return json({ error: "unknown_product" }, 404);
   const product = await pr.json();
   if (!product.available) return json({ error: "out_of_stock" }, 409);
