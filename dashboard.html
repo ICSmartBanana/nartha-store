@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>NARTHA Dashboard</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23A23B2A'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia' font-size='17' fill='%23F6F0E6'%3EN%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  body{background:var(--paper)}
+  .dash-top{border-bottom:1px solid var(--line);background:var(--card)}
+  .dash-top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:14px;padding-bottom:14px;flex-wrap:wrap}
+  .dash-top .brand{font-family:var(--serif);font-size:22px;letter-spacing:.12em}
+  .dash-top nav{display:flex;gap:16px;flex-wrap:wrap;font-size:13px}
+  .dash-top nav a{color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
+  .page-title{font-family:var(--serif);font-weight:400;font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0}
+  .dash-sec{padding-top:8px;padding-bottom:40px}
+  .dash-sec > h2{font-family:var(--serif);font-weight:400;font-size:clamp(24px,3vw,32px);margin:0 0 4px}
+  .dash-sec > .sub{color:var(--muted);font-size:13px;margin:0 0 16px}
+  .links{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+  .links a{display:block;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+  .links a b{display:block;font-weight:600;margin-bottom:2px}
+  .links a span{color:var(--muted);font-size:12px}
+  .links a:hover{border-color:var(--ink)}
+</style>
+</head>
+<body>
+<header class="dash-top">
+  <div class="wrap">
+    <div class="brand">NARTHA · Dashboard</div>
+    <nav aria-label="Sections">
+      <a href="#tryon">Try-on</a><a href="#catalogue">Catalogue</a><a href="#elsewhere">Other dashboards</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section id="tryon" class="wrap insights"><p class="note">Loading…</p></section>
+
+  <section id="catalogue" class="wrap insights dash-sec"><p class="note">Loading catalogue…</p></section>
+
+  <section id="elsewhere" class="wrap dash-sec">
+    <h2>Other dashboards</h2>
+    <p class="sub">Numbers this page can't read safely from a browser live here.</p>
+    <div class="links">
+      <a href="https://www.nartha.in/admin/analytics" target="_blank" rel="noopener"><b>Shopify Analytics</b><span>Traffic, conversion, orders, sales</span></a>
+      <a href="https://www.nartha.in/admin/orders" target="_blank" rel="noopener"><b>Shopify orders</b><span>Look for the “Virtual try-on: yes” note</span></a>
+      <a href="https://platform.openai.com/usage" target="_blank" rel="noopener"><b>OpenAI usage</b><span>The actual image API bill</span></a>
+      <a href="https://supabase.com/dashboard/project/lkeinzvwnnmunibzeqdp/functions/tryon/logs" target="_blank" rel="noopener"><b>Supabase try-on logs</b><span>Server errors from the try-on function</span></a>
+      <a href="https://supabase.com/dashboard/project/lkeinzvwnnmunibzeqdp/editor" target="_blank" rel="noopener"><b>Supabase tables</b><span>contacts, tryons, events, model_prices</span></a>
+      <a href="https://github.com/ICSmartBanana/nartha-store/actions" target="_blank" rel="noopener"><b>GitHub Actions</b><span>Nightly catalogue sync runs</span></a>
+    </div>
+  </section>
+</main>
+
+<script type="module">
+import { CONFIG } from "./config.js";
+import insights from "./theme/assets/nartha-insights.js";
+
+const esc = (s = "") => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const nf = (n, d = 0) => Number(n ?? 0).toLocaleString("en-IN", { maximumFractionDigits: d, minimumFractionDigits: d });
+
+let _sb;
+async function getSb() {
+  if (_sb) return _sb;
+  const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2.49.4");
+  _sb = createClient(CONFIG.supabaseUrl, CONFIG.supabaseAnonKey, { auth: { persistSession: true, detectSessionInUrl: true, flowType: "implicit" } });
+  return _sb;
+}
+
+// The try-on panel links sarees as /products/…, which only works on nartha.in. Point them at the store.
+const tryon = document.getElementById("tryon");
+new MutationObserver(() => {
+  tryon.querySelectorAll('a[href^="/products/"]').forEach((a) => { a.href = CONFIG.store + a.getAttribute("href"); a.target = "_blank"; a.rel = "noopener"; });
+}).observe(tryon, { childList: true, subtree: true });
+insights({ root: tryon, getSb, esc });
+
+// Catalogue health, from the same public feed the storefront uses (refreshed nightly).
+(async () => {
+  const root = document.getElementById("catalogue");
+  try {
+    const cat = await (await fetch("data/catalog.json", { cache: "no-cache" })).json();
+    const P = cat.products || [];
+    const yes = (v) => v === true || v === "True" || v === "true";
+    const list = (v) => Array.isArray(v) ? v : String(v || "").replace(/[\[\]']/g, "").split(",").map((s) => s.trim()).filter(Boolean);
+    const inStock = P.filter((p) => yes(p.available));
+    const out = P.filter((p) => !yes(p.available));
+    const prices = inStock.map((p) => Number(p.price)).filter((n) => n > 0).sort((a, b) => a - b);
+    const onSale = inStock.filter((p) => Number(p.compare) > Number(p.price));
+    const since = Date.now() - 30 * 864e5;
+    const fresh = P.filter((p) => Date.parse(p.created) >= since);
+    const noCollage = P.filter((p) => list(p.images).length < 2);
+    const byType = {};
+    P.forEach((p) => { const k = p.type || "Other"; (byType[k] ||= { all: 0, in: 0 }); byType[k].all++; if (yes(p.available)) byType[k].in++; });
+    const types = Object.entries(byType).sort((a, b) => b[1].all - a[1].all);
+    const median = prices.length ? prices[Math.floor(prices.length / 2)] : 0;
+    const link = (p) => `<a href="${CONFIG.store}/products/${encodeURIComponent(p.handle)}" target="_blank" rel="noopener" style="text-decoration:underline">${esc(p.title)}</a>`;
+
+    root.innerHTML = `
+      <div class="ins-head"><div><div class="eyebrow">Public feed</div><h2 class="page-title">Catalogue</h2>
+        <p class="muted" style="margin:4px 0 0;font-size:13px">From the nightly sync of nartha.in · ${nf(P.length)} products</p></div></div>
+      <div class="tiles">
+        <div class="tile"><span>In stock</span><b>${nf(inStock.length)}</b><small>of ${nf(P.length)} products</small></div>
+        <div class="tile"><span>Out of stock</span><b>${nf(out.length)}</b><small>Can't be tried on or bought</small></div>
+        <div class="tile"><span>On sale</span><b>${nf(onSale.length)}</b><small>Price below compare-at</small></div>
+        <div class="tile"><span>New in 30 days</span><b>${nf(fresh.length)}</b><small>Products added</small></div>
+        <div class="tile"><span>Median price</span><b>₹${nf(median)}</b><small>Range ₹${nf(prices[0])}–₹${nf(prices[prices.length - 1])}</small></div>
+        <div class="tile"><span>Missing try-on images</span><b>${nf(noCollage.length)}</b><small>Fewer than 2 photos</small></div>
+      </div>
+      <div class="grid2">
+        <div class="panel"><h2>Collections</h2><p class="sub">Products in each menu collection.</p><div class="scroll"><table><thead><tr><th>Collection</th><th class="num">Products</th></tr></thead><tbody>
+          ${(cat.collections || []).map((c) => `<tr><td>${esc(c.title)}</td><td class="num">${nf(c.count)}</td></tr>`).join("")}
+        </tbody></table></div></div>
+        <div class="panel"><h2>By saree type</h2><p class="sub">In stock / total.</p><div class="scroll"><table><thead><tr><th>Type</th><th class="num">In stock</th><th class="num">Total</th></tr></thead><tbody>
+          ${types.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="num">${nf(v.in)}</td><td class="num">${nf(v.all)}</td></tr>`).join("")}
+        </tbody></table></div></div>
+      </div>
+      <div class="panel"><h2>Out of stock</h2><p class="sub">Restock or hide these.</p><div class="scroll"><table><thead><tr><th>Saree</th><th class="num">Price</th></tr></thead><tbody>
+        ${out.map((p) => `<tr><td>${link(p)}</td><td class="num">₹${nf(p.price)}</td></tr>`).join("") || `<tr><td colspan="2" class="muted">Everything is in stock.</td></tr>`}
+      </tbody></table></div></div>
+      ${noCollage.length ? `<div class="panel"><h2>Missing try-on images</h2><p class="sub">Try-on needs the model shot and the detail collage.</p><div class="scroll"><table><tbody>
+        ${noCollage.map((p) => `<tr><td>${link(p)}</td></tr>`).join("")}</tbody></table></div></div>` : ""}`;
+  } catch (e) {
+    root.innerHTML = `<div class="err">Couldn't load the catalogue: ${esc(e.message)}</div>`;
+  }
+})();
+</script>
+</body>
+</html>
