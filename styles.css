@@ -516,3 +516,4 @@ svg.loom .shuttle-eye{fill:var(--turmeric);stroke:none}
 .adm-meta .row{display:flex;gap:8px;margin-top:8px}
 .adm-meta .row .btn{flex:1;padding:10px 12px}
 .adm-form{max-width:380px}
+.soon{color:var(--madder)}

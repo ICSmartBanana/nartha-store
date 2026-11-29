@@ -1,6 +1,7 @@
 name: Publish shared try-ons
 on:
-  schedule: [{ cron: "*/30 * * * *" }]   # every 30 minutes
+  # Paused while sharing is "coming soon". To turn back on, restore:
+  # schedule: [{ cron: "*/30 * * * *" }]   # every 30 minutes
   workflow_dispatch:
 permissions: { contents: read }
 concurrency: { group: publish-shares, cancel-in-progress: false }

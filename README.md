@@ -30,6 +30,7 @@ Each try-on sends the customer photo + the product's two images (model shot and 
 - Export opted-in customers (SQL editor): `select email, phone, consent_channels, consent_at from contacts where marketing_consent order by consent_at desc;`
 
 ## Share your look (customer try-ons on NARTHA's social pages)
+> **Status: switched off ("coming soon").** `share_config.enabled = false` and the Action schedule is commented out. To launch: set `enabled` to true, restore the `schedule:` line in `.github/workflows/publish-shares.yml`, and add the secrets below.
 - After a try-on, customers can tick two unticked boxes (permission to post the try-on image without their name, and "I'm the person in this photo and 18+") and tap **Share my look**. Their original photo is never posted.
 - Sharing adds **1 extra try-on**, at most once a day, valid 7 days (`share_config.daily_bonus`). Customers can remove a share anytime ("Your shared looks" in the try-on window).
 - **Review queue:** open `#/admin` on the site and sign in with an email listed in the `share_admins` table. Approve, reject, un-approve or take down. Nothing is posted until it's approved, unless `auto_publish` is on.
