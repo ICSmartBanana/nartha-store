@@ -6,6 +6,7 @@
   <title>{{ page_title }}{% if current_tags %} – {{ current_tags | join: ', ' }}{% endif %}{% if current_page != 1 %} – Page {{ current_page }}{% endif %}{% unless page_title contains shop.name %} – {{ shop.name }}{% endunless %}</title>
   {%- if page_description -%}<meta name="description" content="{{ page_description | escape }}">{%- endif -%}
   <link rel="canonical" href="{{ canonical_url }}">
+  {%- if page.handle == 'insights' -%}<meta name="robots" content="noindex,nofollow">{%- endif -%}
   <meta name="theme-color" content="#F6F0E6">
   <meta property="og:site_name" content="{{ shop.name }}">
   <meta property="og:url" content="{{ canonical_url }}">
@@ -28,6 +29,7 @@
   <script>
     window.NARTHA = {
       anim: {{ 'nartha-anim.js' | asset_url | json }},
+      insights: {{ 'nartha-insights.js' | asset_url | json }},
       tryBefore: {{ 'tryon-before.jpg' | asset_url | json }},
       routes: { cart: {{ routes.cart_url | json }}, cartAdd: {{ routes.cart_add_url | json }}, cartChange: {{ routes.cart_change_url | json }}, root: {{ routes.root_url | json }} },
       template: {{ template.name | json }},

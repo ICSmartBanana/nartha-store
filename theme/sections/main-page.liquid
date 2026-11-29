@@ -105,6 +105,10 @@
     <p class="note left">See also our <a href="/policies/privacy-policy">Privacy policy</a>.</p></article>
 </div>
 
+{%- when 'insights' -%}
+{%- comment -%} Private try-on dashboard. The page itself is public, but data only loads for emails in Supabase share_admins. {%- endcomment -%}
+<div class="wrap insights" id="insights"><p class="note">Loading…</p></div>
+
 {%- else -%}
 <div class="wrap policy-page">
   <article><h1 class="page-title">{{ page.title }}</h1><div class="rte">{{ page.content }}</div></article>

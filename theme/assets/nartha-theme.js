@@ -30,6 +30,13 @@ async function getSb() {
   return _sb;
 }
 
+// Funnel events for the private insights page. Sent only once a visitor already has a try-on
+// session (it never creates one), so plain browsing isn't logged here; Shopify Analytics covers that.
+function track(name, handle = null, meta = {}) {
+  if (!_sb) return;
+  _sb.rpc("log_event", { p_name: name, p_handle: handle, p_meta: meta }).then(() => {}, () => {});
+}
+
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (s = "") => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -106,7 +113,16 @@ document.addEventListener("click", async (e) => {
   if (e.target.closest("[data-open-menu]")) open($("#menuSheet"));
   if (e.target.closest("[data-open-search]")) { const s = $("#searchBar"); s.hidden = !s.hidden; if (!s.hidden) $("#searchInput").focus(); }
   const add = e.target.closest("[data-add]");
-  if (add) { e.preventDefault(); add.disabled = true; await addToBag(add.dataset.add, add); add.disabled = false; }
+  if (add) {
+    e.preventDefault(); add.disabled = true;
+    const ok = await addToBag(add.dataset.add, add); add.disabled = false;
+    if (ok && add.dataset.from) {
+      track("add_to_bag", T.handle, { from: add.dataset.from });
+      // Marks the order so you can see in Shopify which orders came after a try-on.
+      fetch(`${R.cart}/update.js`, { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ attributes: { "Virtual try-on": "yes" } }) }).catch(() => {});
+    }
+  }
   const buy = e.target.closest("[data-buy]");
   if (buy) { e.preventDefault(); buy.disabled = true; if (await addToBag(buy.dataset.buy, null, { quiet: true })) location.href = R.cart; else buy.disabled = false; }
   const tr = e.target.closest("[data-try]"); if (tr) { e.preventDefault(); openTryOn(tr.dataset.try); }
@@ -361,6 +377,7 @@ async function openTryOn(handle) {
     session = data.session;
   }
   T.anon = !!session.user?.is_anonymous;
+  track("tryon_open", handle, { anon: T.anon });
   stepPhoto();
 }
 function stepSignIn(err = "") {
@@ -428,7 +445,7 @@ async function stepPhoto(err = "") {
   renderMyShares().catch(() => {});
   const pick = async (e) => {
     const f = e.target.files?.[0]; if (!f) return;
-    try { T.photo = await shrink(f); T.photoUrl = "data:image/jpeg;base64," + T.photo; stepPhoto(); }
+    try { T.photo = await shrink(f); T.photoUrl = "data:image/jpeg;base64," + T.photo; track("photo_added", T.handle, { via: e.target.id }); stepPhoto(); }
     catch { stepPhoto("We couldn't read that photo. Please try a JPG or PNG."); }
   };
   $("#cam") && ($("#cam").onchange = pick);
@@ -438,11 +455,12 @@ async function stepPhoto(err = "") {
 }
 function stepLimit(q) {
   const p = T.p;
+  track("limit_hit", T.handle);
   const when = q.reset_at ? new Date(q.reset_at).toLocaleString("en-IN", { weekday: "long", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "next week";
   tBody().innerHTML = `${header(p)}${quotaDots(q)}
     <p class="hint">You've used this week's ${q.limit} try-ons. Your next one unlocks on <b>${esc(when)}</b>.</p>
     <p class="hint">Earlier try-ons of the same photo and saree are always free to view again.</p>
-    <button class="btn red block" data-add="${variantOf(p)}" data-close>Add to bag</button>`;
+    <button class="btn red block" data-add="${variantOf(p)}" data-from="limit" data-close>Add to bag</button>`;
 }
 const MSG = {
   weekly_limit: null, daily_cap: "Try-on is very busy today. Please come back tomorrow.", paused: "Try-on is paused for a short while.",
@@ -454,11 +472,14 @@ async function generate() {
   const lines = ["Reading the weave…", "Setting the pleats…", "Placing the pallu…", "Matching the blouse…", "Almost there…"];
   tBody().innerHTML = `${header(p)}<div class="loader">${A.loomSVG(130, "tryLoom")}<b id="ld">${lines[0]}</b><span class="hint">This takes about 30–60 seconds. Keep this open.</span></div>`;
   const loomTl = A.weave($("#tryLoom"), { rows: 9, rowTime: 0.45 });
+  track("tryon_start", p.handle);
   let i = 0; const iv = setInterval(() => { const el = $("#ld"); if (el) el.textContent = lines[Math.min(++i, lines.length - 1)]; }, 7000);
   const { status, data } = await fn({ photo: T.photo, handle: p.handle });
   clearInterval(iv); loomTl.kill?.();
   if (status === 401) return stepSignIn("Please sign in again.");
   if (data.error === "weekly_limit") return stepLimit({ limit: data.limit, used: data.limit, remaining: 0, reset_at: data.reset_at });
+  if (!data.image) track("tryon_error", p.handle, { error: data.error || String(status) });
+  else track("tryon_result", p.handle, { cached: !!data.cached });
   if (!data.image) return stepPhoto(MSG[data.error] || "Something went wrong. Please try again.");
   if (typeof data.remaining === "number") {
     const limit = data.limit ?? T.quota?.limit ?? CFG.weeklyLimit;
@@ -466,9 +487,10 @@ async function generate() {
   }
   tBody().innerHTML = `${header(p)}<div class="result"><img class="reveal-img" src="${data.image}" alt="You wearing ${esc(p.title)}">
     ${data.cached ? `<p class="note">You've tried this one before, so this didn't use a try-on.</p>` : quotaDots(T.quota)}
-    <div class="row"><button class="btn red" data-add="${variantOf(p)}">Add to bag</button><a class="btn line" href="${data.image}" download="nartha-${esc(p.handle)}.png" target="_blank" rel="noopener">Save image</a></div>
+    <div class="row"><button class="btn red" data-add="${variantOf(p)}" data-from="tryon">Add to bag</button><a class="btn line" id="saveImg" href="${data.image}" download="nartha-${esc(p.handle)}.png" target="_blank" rel="noopener">Save image</a></div>
     <p class="note">AI preview. Handcrafted fabric may vary slightly in colour and print placement.</p>
     <div id="share"></div></div>`;
+  $("#saveImg").onclick = () => track("image_saved", p.handle);
   renderShareBox(data.id).catch(() => {});
   window.gsap?.fromTo(".reveal-img", { clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)", duration: 1.2, ease: "power4.inOut" });
 }
@@ -495,6 +517,8 @@ async function shrink(file, max = 1024) {
   finishLoader();
   try { sessionStorage.setItem("nartha_seen", "1"); } catch {}
   A.initCursor();
+  // Private insights page (/pages/insights): loaded only there, and only admins get data.
+  if ($("#insights")) (await import(window.NARTHA.insights)).default({ root: $("#insights"), getSb, esc });
   if (/access_token=|error_description=/.test(location.hash)) {
     // Back from the sign-in email link: let Supabase read the session, then tidy the address bar.
     const sb = await getSb();

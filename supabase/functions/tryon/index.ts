@@ -113,6 +113,7 @@ Deno.serve(async (req) => {
   if (rErr) return json({ error: "server" }, 500);
   if (!r.ok) return json({ error: r.reason, reset_at: r.reset_at, limit }, 429);
 
+  const t0 = Date.now();
   try {
     const refs = await Promise.all(refUrls.map(async (u) =>
       (await fetch(u.includes("?") ? u + "&width=2048" : u + "?width=2048")).blob()));
@@ -134,11 +135,18 @@ Deno.serve(async (req) => {
     const path = `${user.id}/${r.tryon_id}.png`;
     const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
     await admin.storage.from("tryons").upload(path, bytes, { contentType: "image/png" });
-    await admin.from("tryons").update({ status: "done", result_path: path }).eq("id", r.tryon_id);
+    // Usage numbers let the insights page show the real cost of each try-on (prices in model_prices).
+    const u = out?.usage;
+    await admin.from("tryons").update({
+      status: "done", result_path: path, model: MODEL, quality: QUALITY, ms: Date.now() - t0,
+      input_text_tokens: u?.input_tokens_details?.text_tokens ?? null,
+      input_image_tokens: u?.input_tokens_details?.image_tokens ?? (u ? u.input_tokens : null),
+      output_tokens: u?.output_tokens ?? null,
+    }).eq("id", r.tryon_id);
     return json({ id: r.tryon_id, image: await signed(path), limit, remaining: Math.max(0, limit - r.used), reset_at: r.reset_at });
   } catch (e) {
     // Failed attempts are refunded (they don't count toward the limit).
-    await admin.from("tryons").update({ status: "failed", error: String(e).slice(0, 500) }).eq("id", r.tryon_id);
+    await admin.from("tryons").update({ status: "failed", error: String(e).slice(0, 500), model: MODEL, quality: QUALITY, ms: Date.now() - t0 }).eq("id", r.tryon_id);
     return json({ error: "generation_failed" }, 502);
   }
 });
