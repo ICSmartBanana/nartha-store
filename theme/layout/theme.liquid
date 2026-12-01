@@ -84,7 +84,17 @@
   <button class="icon-btn menu-btn" aria-label="Menu" data-open-menu>
     <svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h12"/></svg>
   </button>
-  <a href="{{ routes.root_url }}" class="brand" aria-label="NARTHA home">NARTHA</a>
+  {%- liquid
+    assign logo_img = settings.logo
+    if logo_img == blank
+      assign logo_img = images['2_1.png']
+    endif
+  -%}
+  <a href="{{ routes.root_url }}" class="brand{% if logo_img != blank %} has-logo{% endif %}" aria-label="NARTHA home">
+    {%- if logo_img != blank -%}
+      <span class="brand-logo{% if settings.logo_colour == 'original' %} original{% endif %}" style="--logo:url('{{ logo_img | image_url: width: 240 }}');{% if settings.logo_colour == 'red' %}--logo-colour:var(--madder);{% endif %}" aria-hidden="true"></span>
+    {%- else -%}NARTHA{%- endif -%}
+  </a>
   <nav class="nav" id="nav">{{ nav_links }}</nav>
   <div class="top-actions">
     <a class="try-pill" href="/pages/virtual-try-on#pick" data-cursor="Try on" aria-label="Virtual try-on">✦<span> Try-on</span></a>

@@ -11,6 +11,23 @@
     "name": "NARTHA",
     "settings": [
       {
+        "type": "image_picker",
+        "id": "logo",
+        "label": "Header logo",
+        "info": "Shown in the header. Leave empty to use the peacock logo (2_1.png in Files). A white logo on a transparent background works best."
+      },
+      {
+        "type": "select",
+        "id": "logo_colour",
+        "label": "Logo colour",
+        "options": [
+          { "value": "dark", "label": "Dark ink" },
+          { "value": "red", "label": "NARTHA red" },
+          { "value": "original", "label": "Original image colours" }
+        ],
+        "default": "dark"
+      },
+      {
         "type": "text",
         "id": "nav_collections",
         "label": "Menu collections (handles, comma separated)",
