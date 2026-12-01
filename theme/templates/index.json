@@ -2,7 +2,12 @@
   "sections": {
     "main": {
       "type": "nartha-home",
-      "settings": {},
+      "settings": {
+        "eyebrow": "Comfortable Elegant Affordable Cotton · South India",
+        "heading": "Cotton for the days that count.",
+        "text": "Kalamkari, Chettinad, Malai, Negamum, Kanchi and Sungudi sarees, woven and block-printed by hand, light enough for a full working day.",
+        "founder_image_url": "https://www.nartha.in/cdn/shop/files/Confident_in_tradition_and_leadership.png?v=1"
+      },
       "blocks": {
         "slide-1": {
           "type": "slide",
