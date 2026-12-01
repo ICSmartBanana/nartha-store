@@ -30,6 +30,7 @@
     window.NARTHA = {
       anim: {{ 'nartha-anim.js' | asset_url | json }},
       insights: {{ 'nartha-insights.js' | asset_url | json }},
+      picker: {{ 'nartha-picker.js' | asset_url | json }},
       tryBefore: {{ 'tryon-before.jpg' | asset_url | json }},
       routes: { cart: {{ routes.cart_url | json }}, cartAdd: {{ routes.cart_add_url | json }}, cartChange: {{ routes.cart_change_url | json }}, root: {{ routes.root_url | json }} },
       template: {{ template.name | json }},
@@ -86,7 +87,7 @@
   <a href="{{ routes.root_url }}" class="brand" aria-label="NARTHA home">NARTHA</a>
   <nav class="nav" id="nav">{{ nav_links }}</nav>
   <div class="top-actions">
-    <a class="try-pill" href="/pages/virtual-try-on" data-cursor="Try on" aria-label="Virtual try-on">✦<span> Try-on</span></a>
+    <a class="try-pill" href="/pages/virtual-try-on#pick" data-cursor="Try on" aria-label="Virtual try-on">✦<span> Try-on</span></a>
     <button class="icon-btn" aria-label="Search" data-open-search>
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
     </button>
@@ -134,7 +135,7 @@
 <!-- Mobile menu -->
 <aside class="sheet left" id="menuSheet" aria-hidden="true">
   <div class="sheet-head"><span class="brand small">NARTHA</span><button class="icon-btn" data-close aria-label="Close">✕</button></div>
-  <div id="menuLinks" class="menu-links"><a href="{{ routes.root_url }}">Home</a><a href="/pages/virtual-try-on" class="m-try">✦ Virtual try-on</a>{{ nav_links }}<a href="{{ routes.account_url }}">My account</a></div>
+  <div id="menuLinks" class="menu-links"><a href="{{ routes.root_url }}">Home</a><a href="/pages/virtual-try-on#pick" class="m-try">✦ Virtual try-on</a>{{ nav_links }}<a href="{{ routes.account_url }}">My account</a></div>
 </aside>
 
 <!-- Bag. The checkout button is a real cart form so the store's Shiprocket checkout picks it up. -->

@@ -519,6 +519,8 @@ async function shrink(file, max = 1024) {
   A.initCursor();
   // Private insights page (/pages/insights): loaded only there, and only admins get data.
   if ($("#insights")) (await import(window.NARTHA.insights)).default({ root: $("#insights"), getSb, esc });
+  // Try-on page: saree picker with colour/type/collection filters. Its cards open try-on via [data-try].
+  if ($("[data-picker]")) (await import(window.NARTHA.picker)).default({ root: $("[data-picker]") });
   if (/access_token=|error_description=/.test(location.hash)) {
     // Back from the sign-in email link: let Supabase read the session, then tidy the address bar.
     const sb = await getSb();

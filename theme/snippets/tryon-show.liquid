@@ -1,4 +1,4 @@
-{%- comment -%} Try-on showcase with the before/after slider. Params: compact (bool). {%- endcomment -%}
+{%- comment -%} Try-on showcase with the before/after slider. Params: compact (bool), cta (link, default the try-on picker), cta_label. {%- endcomment -%}
 {%- assign demo = all_products['vana-chitra'] -%}
 <section class="tryon-show{% if compact %} compact{% endif %}">
   <div class="ts-copy" data-reveal="stagger">
@@ -6,7 +6,7 @@
     <h2>See the drape <em>on you,</em><br>not on a model.</h2>
     <p>Take one full-length photo. We drape the real saree on you, with its pleats, border, pallu and matching blouse, in under a minute.</p>
     <ol class="steps"><li><b>1</b><span>Pick any saree</span></li><li><b>2</b><span>Snap or upload a photo</span></li><li><b>3</b><span>See it on you, then add to bag</span></li></ol>
-    <div class="ts-cta"><a class="btn turmeric" href="/pages/virtual-try-on" data-cursor="Try on">Try it on now</a><span class="ts-note">{{ settings.weekly_limit }} free try-ons every week · photos stay private</span></div>
+    <div class="ts-cta"><a class="btn turmeric" href="{{ cta | default: '/pages/virtual-try-on#pick' }}" data-cursor="Try on">{{ cta_label | default: 'Try it on now' }}</a><span class="ts-note">{{ settings.weekly_limit }} free try-ons every week · photos stay private</span></div>
   </div>
   <div class="ts-demo" data-reveal>
     <div class="ba" id="ba" style="--pos:50%">

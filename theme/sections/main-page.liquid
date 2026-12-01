@@ -71,30 +71,21 @@
 {%- when 'virtual-try-on' -%}
 <div class="wrap">
   <div class="list-head center"><div class="eyebrow">Virtual try-on</div><h1 class="page-title">Try before you <em>drape.</em></h1>
-    <p>Pick a saree, add a full-length photo, and see it on you in about a minute.</p></div>
-  {% render 'tryon-show', compact: true %}
+    <p>Pick a saree below, add a full-length photo, and see it on you in about a minute.</p></div>
+  {% render 'tryon-picker' %}
   <section class="sec">
     <div class="how" data-reveal="stagger">
-      <div><span class="num">01</span><h3>Choose a saree</h3><p>Any in-stock NARTHA saree. We use its real photos, including the close-up of the body, pallu and blouse fabric.</p></div>
+      <div><span class="num">01</span><h3>Choose a saree</h3><p>Any in-stock NARTHA saree. Filter by colour, weave or collection, or search by name. We use its real photos, including the close-up of the body, pallu and blouse fabric.</p></div>
       <div><span class="num">02</span><h3>Add your photo</h3><p>Stand straight, head to toe in frame, in good light. Fitted clothes work best. One person only.</p></div>
       <div><span class="num">03</span><h3>See the drape</h3><p>A Nivi drape with the pallu brought forward so you see the full design. Like it? Add it to your bag.</p></div>
     </div>
   </section>
-  <section class="sec">
-    <div class="sec-head" data-reveal><div><div class="eyebrow">Start here</div><h2>Popular to try</h2></div><a href="{{ routes.all_products_collection_url }}">All sarees</a></div>
-    <div class="grid">
-      {%- assign shown = 0 -%}{%- assign used = '' -%}
-      {%- assign featured = 'vana-chitra,crimson-harithaka,suvarna-rekhini,neela-lata' | split: ',' -%}
-      {%- for h in featured -%}{%- assign fp = all_products[h] -%}{%- if fp.available -%}{% render 'card', p: fp %}{%- assign shown = shown | plus: 1 -%}{%- assign used = used | append: ',' | append: h -%}{%- endif -%}{%- endfor -%}
-      {%- for fp in collections.all.products -%}{%- if shown >= 8 -%}{%- break -%}{%- endif -%}{%- assign key = ',' | append: fp.handle -%}
-        {%- if fp.available and fp.images.size > 1 -%}{%- unless used contains key -%}{% render 'card', p: fp %}{%- assign shown = shown | plus: 1 -%}{%- endunless -%}{%- endif -%}{%- endfor -%}
-    </div>
-  </section>
+  {% render 'tryon-show', compact: true, cta: '#pick', cta_label: 'Pick a saree' %}
   <section class="sec faq" data-reveal="stagger">
     <h2>Questions</h2>
-    <details class="acc"><summary>How many try-ons do I get?</summary><div>{{ settings.weekly_limit }} every week per account, free. Trying the same photo with the same saree again doesn't use one, and if something goes wrong the attempt isn't counted.</div></details>
-    <details class="acc"><summary>Why do I need to sign in?</summary><div>So your try-ons and photos stay private to you, and so we can keep try-on free and fair for everyone. Sign-in is just your email and a one-time code.</div></details>
-    <details class="acc"><summary>What happens to my photo?</summary><div>It's resized on your phone, sent securely, used only to create your try-on, and the result is stored privately in your account. Read the <a href="/pages/try-on-privacy">try-on &amp; photo privacy</a> note.</div></details>
+    <details class="acc"><summary>How many try-ons do I get?</summary><div>{{ settings.weekly_limit }} every week, free. Trying the same photo with the same saree again doesn't use one, and if something goes wrong the attempt isn't counted.</div></details>
+    <details class="acc"><summary>Do I need an account?</summary><div>No. Try-on works without signing in. Your try-ons are kept private to this browser.</div></details>
+    <details class="acc"><summary>What happens to my photo?</summary><div>It's resized on your phone, sent securely, used only to create your try-on, and the result is stored privately. Read the <a href="/pages/try-on-privacy">try-on &amp; photo privacy</a> note.</div></details>
     <details class="acc"><summary>How accurate is it?</summary><div>It's an AI preview built from the real saree photos, so colours, motifs, border and pallu are close, but handcrafted fabric can vary slightly in shade and print placement.</div></details>
   </section>
 </div>

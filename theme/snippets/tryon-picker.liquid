@@ -1,0 +1,44 @@
+{%- comment -%}
+  Try-on saree picker (used on /pages/virtual-try-on). Lists every in-stock saree that has both try-on photos
+  (model shot + detail collage). Filtering (name, type, colour family, collection) runs in nartha-theme.js
+  (bindPicker). Colour families come from the product's Shopify "Color" metafield (shopify.color-pattern:
+  label + hex) plus colour words in the title, so "Blue" also finds navy, indigo, sky and teal.
+{%- endcomment -%}
+<section class="picker" id="pick" data-picker>
+  <aside class="pk-side" aria-label="Filters">
+    <div class="pk-head"><h2>Pick a saree</h2><button type="button" class="pk-clear" data-pk-clear hidden>Clear all</button></div>
+    <label class="pk-search"><span class="sr-only">Search by name</span>
+      <input type="search" data-pk-q placeholder="Search name, colour or weave" autocomplete="off"></label>
+    <div class="pk-group"><h4>Colour</h4><div class="pk-swatches" data-pk-colours></div></div>
+    <div class="pk-group"><h4>Type</h4><div class="pk-chips" data-pk-kinds></div></div>
+    <div class="pk-group"><h4>Collection</h4><div class="pk-chips" data-pk-cols></div></div>
+  </aside>
+  <div class="pk-main">
+    <div class="pk-bar"><span data-pk-count></span>
+      <button type="button" class="chip pk-open" data-pk-open aria-expanded="false">Filters</button></div>
+    <div class="pk-grid" data-pk-grid>
+      {%- paginate collections.all.products by 250 -%}
+      {%- for p in collections.all.products -%}
+        {%- if p.available and p.images.size > 1 -%}
+          {%- capture kind -%}{% render 'kind', type: p.type %}{%- endcapture -%}
+          {%- if kind == blank -%}{%- capture kind -%}{% render 'col-title', title: p.collections.first.title %}{%- endcapture -%}{%- endif -%}
+          {%- assign hexes = '' -%}{%- assign cnames = '' -%}
+          {%- for mo in p.metafields.shopify['color-pattern'].value -%}
+            {%- assign cnames = cnames | append: mo.label.value | append: '|' -%}
+            {%- if mo.color.value != blank -%}{%- assign hexes = hexes | append: mo.color.value | append: ',' -%}{%- endif -%}
+          {%- endfor -%}
+          {%- capture cols -%}{%- for c in p.collections -%}{{ c.handle }}|{{ c.title | escape }}{% unless forloop.last %};{% endunless %}{%- endfor -%}{%- endcapture -%}
+          <button type="button" class="pcard" data-try="{{ p.handle }}" data-cursor="Try on"
+            data-title="{{ p.title | escape }}" data-kind="{{ kind | strip | escape }}" data-hex="{{ hexes }}"
+            data-cname="{{ cnames | escape }}" data-cols="{{ cols | strip }}" data-tags="{{ p.tags | join: ' ' | escape }}">
+            <span class="ph"><img loading="lazy" src="{{ p.featured_image | image_url: width: 400 }}" alt="" width="400" height="{{ 400 | divided_by: p.featured_image.aspect_ratio | round }}"></span>
+            <span class="pc-meta"><span class="kind">{{ kind }}</span><span class="t">{{ p.title | split: ' - ' | first }}</span>
+              <span class="pc-foot"><span class="price">{% render 'inr', a: p.price %}</span><span class="go">✦ Try on</span></span></span>
+          </button>
+        {%- endif -%}
+      {%- endfor -%}
+      {%- endpaginate -%}
+    </div>
+    <p class="pk-none" data-pk-none hidden>No sarees match. <button type="button" data-pk-clear style="text-decoration:underline">Clear filters</button></p>
+  </div>
+</section>
